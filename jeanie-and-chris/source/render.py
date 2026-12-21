@@ -23,6 +23,7 @@ R = Path(__file__).parent / "render"
 PV = B.PKG / "previews"
 BOARD = "#232323"
 NAVY, GOLD, WHITE, INK, RED, GREY = "#1f3b73", "#e8a33d", "#f7f7f2", "#1a1a1a", "#d43a2f", "#7d7d7d"
+GREEN, SILVER = "#1f8a4c", "#c9ccd2"   # shamrock team, ROB team
 REP = json.loads((B.REPORTS / "geometry.json").read_text())
 
 
@@ -56,9 +57,9 @@ PAWNS = {}
 
 def pawn_item(name, color, cx, cy, z):
     if name not in PAWNS:
-        PAWNS[name] = trimesh.load(B.PKG.parent / "pieces" / f"{name}.stl").bounds
+        PAWNS[name] = trimesh.load(B.MODELS / f"{name}.stl").bounds
     b = PAWNS[name]
-    return dict(stl=f"pieces/{name}.stl", color=color,
+    return dict(stl=f"models/{name}.stl", color=color,
                 matrix=T(cx - (b[0][0] + b[1][0]) / 2, cy - (b[0][1] + b[1][1]) / 2, z - b[0][2]))
 
 
@@ -114,10 +115,6 @@ def main():
     if models.exists() or models.is_symlink():
         models.unlink() if models.is_symlink() else shutil.rmtree(models)
     models.symlink_to(B.MODELS)
-    pieces = R / "pieces"
-    if pieces.is_symlink():
-        pieces.unlink()
-    pieces.symlink_to(B.PKG.parent / "pieces")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(R))
     http.server.ThreadingHTTPServer.allow_reuse_address = True
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8765), handler)
@@ -135,9 +132,9 @@ def main():
         # 1 assembled board in play, trays beside it
         items = board()
         items.append(stl("cassette", GREY, T(-60, -95 - Wc - 14, 0)))
-        items += tray_pieces(-60, -95 - Wc - 14, 0, WHITE, RED, pawn="cat-capstone")
+        items += tray_pieces(-60, -95 - Wc - 14, 0, GREEN, GREEN, pawn="shamrock-pawn")
         items.append(stl("cassette", GREY, T(60 - L + 0, 95 + 14, 0)))
-        items += tray_pieces(60 - L, 95 + 14, 0, INK, RED, pawn="witch-capstone")
+        items += tray_pieces(60 - L, 95 + 14, 0, SILVER, SILVER, pawn="rob-pawn")
         shoot(page, "01-ready-to-play", dict(size, width=1800, height=1300, items=items, view=[-0.25, -0.75, 1.1], fov=24),
               "Ready to play", "4 board quarters joined. Each player keeps their own tray of pieces.")
 
@@ -146,17 +143,17 @@ def main():
               "Board: 4 identical jigsaw quarters", "Black body, white grid 0.2 mm proud (CANVAS). All 4 are the same print.")
 
         # 3 tray close-up
-        items = [stl("cassette", GREY, T(0, 0, 0))] + tray_pieces(0, 0, 0, WHITE, RED, pawn="cat-capstone")
-        items += [stl("cassette", GREY, T(0, Wc + 20, 0))] + tray_pieces(0, Wc + 20, 0, INK, RED)
+        items = [stl("cassette", GREY, T(0, 0, 0))] + tray_pieces(0, 0, 0, GREEN, GREEN, pawn="shamrock-pawn")
+        items += [stl("cassette", GREY, T(0, Wc + 20, 0))] + tray_pieces(0, Wc + 20, 0, SILVER, SILVER, pawn="rob-pawn")
         shoot(page, "03-player-tray", dict(size, items=items, view=[-0.45, -0.9, 0.9], fov=22),
-              "Player tray (one per player)", f"Front: pawn standing upright. Back: flat capstone + 2 flats. {L:.0f}×{Wc:.0f}×{Hc:.0f} mm")
+              "Player tray (one per player)", f"Shamrock and ROB pawns stand upright in the long well. {L:.0f}×{Wc:.0f}×{Hc:.0f} mm")
 
         # 4 packing order, exploded
         S = B.BOX_WALL + B.SLIDE
         items = [stl("box-base", NAVY, T(0, 0, 0))]
         z = B.BOX_FLOOR + 22
-        items += [stl("cassette", GREY, T(S, S, z))] + tray_pieces(S, S, z, WHITE, RED, pawn="cat-capstone")
-        items += [stl("cassette", "#4a4a4a", T(S, S + Wc + B.CAS_GAP, z))] + tray_pieces(S, S + Wc + B.CAS_GAP, z, INK, RED, pawn="witch-capstone")
+        items += [stl("cassette", GREY, T(S, S, z))] + tray_pieces(S, S, z, GREEN, GREEN, pawn="shamrock-pawn")
+        items += [stl("cassette", "#4a4a4a", T(S, S + Wc + B.CAS_GAP, z))] + tray_pieces(S, S + Wc + B.CAS_GAP, z, SILVER, SILVER, pawn="rob-pawn")
         z += Hc + 22
         qx0 = -B.KNOB_DEPTH
         for i in range(4):
@@ -170,10 +167,17 @@ def main():
         items = [stl("box-base", NAVY, T(0, 0, 0)), stl("box-lid", GOLD, T(0, 0, REP["box"]["closed_outer"][2] - REP["box"]["lid_height"]))]
         shoot(page, "05-box-closed", dict(size, width=1400, height=1100, items=items, view=[-0.6, -1.0, 0.7], fov=24),
               "Closed box", f"{o[0]:.0f} × {o[1]:.0f} × {o[2]:.0f} mm. The lid slides over the base.")
+        # 6 the two teams up close
+        items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
+                 stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]
+        shoot(page, "06-pieces", dict(size, width=1600, height=1300, items=items, view=[0.0, -1.0, 0.75], fov=22),
+              "Shamrock team and ROB team", "Pawns at the back, flats at the front. Emblems on both faces.")
+        items = [stl("shamrock-pawn", GREEN, T(-12, 0, 0)), stl("rob-pawn", SILVER, T(12, 0, 0))]
+        shoot(page, "07-pawns-front", dict(size, width=1600, height=1300, items=items, view=[0.0, -1.0, 0.18], fov=20),
+              "The two pawns, front view", "Both 19.4 mm across and 25.4 mm tall. They print upright with no supports.")
         br.close()
     srv.shutdown()
     models.unlink()
-    pieces.unlink()
 
 
 if __name__ == "__main__":
