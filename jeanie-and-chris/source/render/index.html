@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#fff}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+const spec = await (await fetch('scene.json?t='+Date.now(), {cache:'no-store'})).json();
+const W = spec.width, H = spec.height;
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-150,-250,400); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048); const sc=sun.shadow.camera; sc.left=-300;sc.right=300;sc.top=300;sc.bottom=-300;sc.far=1500;
+scene.add(sun);
+const loader = new STLLoader(); const cache = {};
+const box = new THREE.Box3();
+for (const it of spec.items){
+  let g;
+  if (it.box){ g = new THREE.BoxGeometry(...it.box); g.translate(it.box[0]/2,it.box[1]/2,it.box[2]/2); }
+  else { if(!cache[it.stl]) { cache[it.stl] = loader.parse(await (await fetch(it.stl)).arrayBuffer()); cache[it.stl].computeVertexNormals(); } g = cache[it.stl]; }
+  const mat = new THREE.MeshStandardMaterial({color:it.color, roughness:0.6, metalness:0.0, transparent: (it.opacity??1)<1, opacity: it.opacity??1, flatShading:true});
+  const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true;
+  const M = new THREE.Matrix4(); M.fromArray(it.matrix); M.transpose(); m.applyMatrix4(M);
+  scene.add(m);
+  if (it.edges){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), new THREE.LineBasicMaterial({color:0x000000})); e.applyMatrix4(M); scene.add(e); }
+  box.expandByObject(m);
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.ShadowMaterial({opacity:0.18}));
+floor.position.z = box.min.z - 0.05; floor.receiveShadow = true; scene.add(floor);
+const c = box.getCenter(new THREE.Vector3()); const r = box.getSize(new THREE.Vector3()).length()/2;
+const cam = new THREE.PerspectiveCamera(spec.fov||28, W/H, 1, 5000); cam.up.set(0,0,1);
+const d = new THREE.Vector3(...spec.view).normalize();
+const dist = r / Math.sin(THREE.MathUtils.degToRad((spec.fov||28)/2)) * (spec.zoom||1.0);
+cam.position.copy(c).addScaledVector(d, dist); cam.lookAt(c);
+renderer.render(scene, cam);
+window.DONE = true;
+</script></body></html>
