@@ -21,6 +21,7 @@ import build as B  # noqa: E402
 
 R = Path(__file__).parent / "render"
 PV = B.PKG / "previews"
+BOARD = "#232323"
 NAVY, GOLD, WHITE, INK, RED, GREY = "#1f3b73", "#e8a33d", "#f7f7f2", "#1a1a1a", "#d43a2f", "#7d7d7d"
 REP = json.loads((B.REPORTS / "geometry.json").read_text())
 
@@ -45,7 +46,7 @@ def board(z=0, spread=0.0):
     out = []
     for i, a in enumerate((0, 90, 180, 270)):
         d = np.array([np.cos(np.radians(a + 45)), np.sin(np.radians(a + 45))]) * spread
-        out += quarter([NAVY, GOLD][i % 2], T(d[0], d[1], z, a))
+        out += quarter(BOARD, T(d[0], d[1], z, a))
     return out
 
 
@@ -142,7 +143,7 @@ def main():
 
         # 2 board exploded
         shoot(page, "02-board-quarters", dict(size, items=board(spread=26), view=[-0.35, -0.7, 1.2], fov=24),
-              "Board: 4 identical jigsaw quarters", "Press the knobs down into the sockets. Every quarter is the same print.")
+              "Board: 4 identical jigsaw quarters", "Black body, white grid 0.2 mm proud (CANVAS). All 4 are the same print.")
 
         # 3 tray close-up
         items = [stl("cassette", GREY, T(0, 0, 0))] + tray_pieces(0, 0, 0, WHITE, RED, pawn="cat-capstone")
@@ -159,7 +160,7 @@ def main():
         z += Hc + 22
         qx0 = -B.KNOB_DEPTH
         for i in range(4):
-            items += quarter([NAVY, GOLD][i % 2], T(S + 0.2 - qx0, S + 0.2, z + i * (B.BOARD_T + 6)))
+            items += quarter(BOARD, T(S + 0.2 - qx0, S + 0.2, z + i * (B.BOARD_T + 6)))
         z += 4 * (B.BOARD_T + 6) + 22
         items.append(stl("box-lid", GOLD, T(0, 0, z)))
         shoot(page, "04-packing-order", dict(size, width=1400, height=1800, items=items, view=[-0.6, -1.0, 0.45], fov=26),

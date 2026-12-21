@@ -12,16 +12,16 @@ A much simpler Tak set. There are no hinges, hooks or sliding covers.
 
 | Part | Size | Notes |
 |---|---|---|
-| Assembled board | 190 × 190 × 5 | 5 × 5 field, 36 mm cells, 180 mm field (same as V16 to V26) |
+| Assembled board | 190 × 190 × 5 (5.2 at the grid ridges) | 5 × 5 field, 36 mm cells, 180 mm field (same as V16 to V26) |
 | One quarter | 105.5 × 95 × 5 | includes the 10.5 mm knob |
 | Player tray | 105.9 × 47.5 × 27.6 | 8 wells: 7 square (21 mm), 1 long (27 × 21 mm) |
-| Closed box | 111.3 × 100.8 × 52.2 | base 21.6 tall, lid 40.6 tall, 10 mm overlap |
+| Closed box | 111.3 × 100.8 × 53 | base 21.6 tall, lid 41.4 tall, 10 mm overlap |
 
 Pieces used for every fit check: the original **20 × 20 × 8 mm flats**, the **Cat and Witch pawn capstones** (round, 19.4 mm across, 25.4 mm tall, from `pieces/*-capstone.stl`) and the flat capstone envelope of **26 × 20 × 8 mm** (weighted v2). The tray is deep enough for the pawn to stand upright, with 0.6 mm to spare.
 
 ## How the parts work
 
-**Board quarters.** Each quarter has a knob on one inside edge and a socket on the other. Turning one quarter 90° gives the next quarter, so all four are the same print. Press each knob straight down into its neighbour's socket. The socket is 0.15 mm larger than the knob on every side. The knob is 8 mm wide at its neck and 12 mm wide at its head, so the quarters can't pull apart sideways. The seams run through the middle row and middle column, and a small ring marks the centre point. The grid is cut 0.8 mm into the top surface, so you can feel it as well as see it. A matching grid inlay (`models/board-quarter-grid-inlay.stl`) fills those grooves if you want contrasting-colour lines.
+**Board quarters.** Each quarter has a knob on one inside edge and a socket on the other. Turning one quarter 90° gives the next quarter, so all four are the same print. Press each knob straight down into its neighbour's socket. The socket is 0.15 mm larger than the knob on every side. The knob is 8 mm wide at its neck and 12 mm wide at its head, so the quarters can't pull apart sideways. The seams run through the middle row and middle column, and a small ring marks the centre point. The grid is a **CANVAS two-colour inlay**: white lines (slot 2) sunk 0.6 mm into the black quarter (slot 1) and standing **0.2 mm proud**. That's just enough to feel, without stopping stones from sliding. Testing showed that taller raised lines made play less enjoyable.
 
 ![The four quarters](previews/02-board-quarters.png)
 
@@ -35,21 +35,22 @@ Pieces used for every fit check: the original **20 × 20 × 8 mm flats**, the **
 
 ## Print
 
-There are three plates for the Elegoo Centauri Carbon 2 (256 mm bed). Each one is a geometry-only 3MF: open it, pick your PLA profile and slice.
+There are three plates for the Elegoo Centauri Carbon 2 (256 mm bed). 
 
-1. `PRINT/01-board-quarters-x4.3mf`: four quarters, grooves facing up. For two-colour lines, add the inlay STL to each quarter in the slicer and give it its own filament.
+1. `PRINT/01-board-quarters-x4-CANVAS.3mf`: four quarters for the **CANVAS multi-filament system**. Each quarter is one object with two parts: the body on **slot 1 (black)** and the grid on **slot 2 (white)**. The project carries the V26 board print settings: Centauri Carbon 2, 0.4 mm nozzle, **0.10 mm layers**, prime tower in the back-right corner. Colour changes happen only in the top 0.8 mm (eight layers). To print the two-quarter trial, delete two quarters before slicing.
 2. `PRINT/02-cassettes-x2.3mf`: two trays, open side up.
 3. `PRINT/03-box-base-and-lid.3mf`: base open side up, lid upside down.
 
-These plates have not been sliced. There's no ElegooSlicer in this environment, so there are no time or weight estimates yet.
+Plates 2 and 3 are single-colour geometry: open them, pick your PLA profile and slice. None of the plates has been sliced. There's no ElegooSlicer in this environment, so there are no time or weight estimates yet.
 
 ## Checks run (digital only)
 
 `python jigsaw-v1/source/build.py`, then `plates.py`, then `render.py`. Python 3.13 with manifold3d, shapely and trimesh. Previews are rendered from the exported STLs with three.js in headless Chromium.
 
 - All five meshes are watertight single solids. Each 3MF loads back with every named object present.
+- In the CANVAS board plate, all 8 parts read back with matching meshes and the right filament slot (body 1, grid 2). The prime tower is clear of the quarters.
 - The four rotated quarters overlap by 0 mm² and tile the 190 mm square. The only open area is the 17.5 mm² of socket clearance.
-- The trays fit inside the box with 0.3 mm on each side and a 0.4 mm gap between them. The quarter stack fits with 0.5 mm on each side. The stack height is 47.6 mm against 48.2 mm of inside height.
+- The trays fit inside the box with 0.3 mm on each side and a 0.4 mm gap between them. The quarter stack fits with 0.5 mm on each side. The stack height is 48.4 mm against 49 mm of inside height.
 - Each tray holds 21 flats plus a pawn capstone standing upright (0.6 mm headroom), or 23 flats plus a flat capstone. Each player needs 21 flats and 1 capstone.
 
 Nothing here has been printed yet. Knob fit, lid friction and tray handling all still need a physical check.
