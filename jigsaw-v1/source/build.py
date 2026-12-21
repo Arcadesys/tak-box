@@ -24,7 +24,8 @@ REPORTS = PKG / "reports"
 
 # ---------------------------------------------------------------- pieces used
 FLAT = (20.0, 20.0, 8.0)        # original Cat/Witch regular flats (weighted v2 keeps this)
-CAP = (26.0, 20.0, 8.0)         # capstone envelope (weighted v2 Cat/Witch)
+CAP = (26.0, 20.0, 8.0)         # flat capstone envelope (weighted v2 Cat/Witch)
+PAWN = (19.4, 25.4)             # Cat/Witch pawn capstones: diameter, height (pieces/*-capstone.stl)
 FLATS_PER_PLAYER = 21
 CAPS_PER_PLAYER = 1
 
@@ -62,7 +63,7 @@ CAS_FLOOR = 1.6
 WELL = 21.0                      # square well for 20 mm flats
 CAP_WELL = 27.0                  # long well for the capstone (+2 flats on top)
 STACK = 3                        # flats per standard well
-HEADROOM = 0.8
+HEADROOM = 0.6
 SLOT_W = 12.0                    # finger channel across each column of wells
 SLOT_KEEP = 2.0                  # wall left below the channel (retains the bottom flat)
 CAS_R = 2.0
@@ -169,7 +170,8 @@ def build_quarter():
 def cassette_dims(inner_x, inner_y):
     L = inner_x - 2 * SLIDE
     W = (inner_y - 2 * SLIDE - CAS_GAP) / 2
-    H = CAS_FLOOR + STACK * FLAT[2] + HEADROOM
+    # deep enough for 3 flats, or a pawn capstone standing upright
+    H = CAS_FLOOR + max(STACK * FLAT[2], PAWN[1]) + HEADROOM
     return L, W, H
 
 
@@ -292,7 +294,12 @@ def main():
 
     # cassette capacity
     std_wells = 7
-    flat_capacity = std_wells * STACK + 2   # capstone well holds capstone + 2 flats
+    flat_capacity = std_wells * STACK + 2   # long well: flat capstone + 2 flats, or the pawn alone
+    well_depth = H - CAS_FLOOR
+    pawn = dict(diameter=PAWN[0], height=PAWN[1], well_depth=round(well_depth, 2),
+                headroom=round(well_depth - PAWN[1], 2),
+                fits_square_well=PAWN[0] < WELL, fits_long_well=PAWN[0] < min(CAP_WELL, WELL),
+                flats_left_with_pawn=std_wells * STACK)
     report = dict(
         units="mm",
         pieces=dict(flat=FLAT, capstone=CAP, per_player=dict(flats=FLATS_PER_PLAYER, capstones=CAPS_PER_PLAYER)),
@@ -308,7 +315,8 @@ def main():
                       wall_x=round(cinfo["wall_x"], 2), wall_y=round(cinfo["wall_y"], 2),
                       flat_capacity=flat_capacity, capstone_capacity=1,
                       needs=dict(flats=FLATS_PER_PLAYER, capstones=CAPS_PER_PLAYER),
-                      capacity_ok=flat_capacity >= FLATS_PER_PLAYER),
+                      capacity_ok=flat_capacity >= FLATS_PER_PLAYER,
+                      pawn_capstone=pawn, pawn_ok=pawn['headroom'] > 0 and pawn['flats_left_with_pawn'] >= FLATS_PER_PLAYER),
         box=dict(inner=(round(inner_x, 2), round(inner_y, 2), round(binfo["inside_h"], 2)),
                  closed_outer=tuple(round(v, 2) for v in binfo["outer"]),
                  base_height=round(binfo["base_h"], 2), lid_height=round(binfo["lid_h"], 2),

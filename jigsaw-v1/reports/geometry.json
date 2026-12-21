@@ -43,7 +43,7 @@
     "size": [
       105.9,
       47.5,
-      26.4
+      27.6
     ],
     "wells": [
       [
@@ -103,20 +103,30 @@
       "flats": 21,
       "capstones": 1
     },
-    "capacity_ok": true
+    "capacity_ok": true,
+    "pawn_capstone": {
+      "diameter": 19.4,
+      "height": 25.4,
+      "well_depth": 26.0,
+      "headroom": 0.6,
+      "fits_square_well": true,
+      "fits_long_well": true,
+      "flats_left_with_pawn": 21
+    },
+    "pawn_ok": true
   },
   "box": {
     "inner": [
       106.5,
       96.0,
-      47.0
+      48.2
     ],
     "closed_outer": [
       111.3,
       100.8,
-      51.0
+      52.2
     ],
-    "base_height": 20.4,
+    "base_height": 21.6,
     "lid_height": 40.6,
     "cassettes_stand_above_rim": 8.0,
     "lid_overlap": 10.0,
@@ -157,7 +167,7 @@
     },
     "cassette": {
       "watertight": true,
-      "volume_cm3": 33.05,
+      "volume_cm3": 34.24,
       "bounds": [
         [
           0.0,
@@ -167,13 +177,13 @@
         [
           105.9,
           47.5,
-          26.4
+          27.6
         ]
       ]
     },
     "box-base": {
       "watertight": true,
-      "volume_cm3": 35.54,
+      "volume_cm3": 36.72,
       "bounds": [
         [
           0.0,
@@ -183,7 +193,7 @@
         [
           111.3,
           100.8,
-          20.4
+          21.6
         ]
       ]
     },

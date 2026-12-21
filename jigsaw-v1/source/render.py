@@ -49,12 +49,29 @@ def board(z=0, spread=0.0):
     return out
 
 
-def tray_pieces(ox, oy, oz, team, cap, n_flats=21):
+import trimesh  # noqa: E402
+PAWNS = {}
+
+
+def pawn_item(name, color, cx, cy, z):
+    if name not in PAWNS:
+        PAWNS[name] = trimesh.load(B.PKG.parent / "pieces" / f"{name}.stl").bounds
+    b = PAWNS[name]
+    return dict(stl=f"pieces/{name}.stl", color=color,
+                matrix=T(cx - (b[0][0] + b[1][0]) / 2, cy - (b[0][1] + b[1][1]) / 2, z - b[0][2]))
+
+
+def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
+    """pawn: name of a pieces/*-capstone.stl to stand upright in the long well."""
     items = []
     left = n_flats
     cap_done = False
     for (x, y, cw, cd) in REP["cassette"]["wells"]:
         z = B.CAS_FLOOR
+        if cw > B.WELL and pawn and not cap_done:
+            cap_done = True
+            items.append(pawn_item(pawn, cap, ox + x + cw / 2, oy + y + cd / 2, oz + z))
+            continue
         if cw > B.WELL and not cap_done:
             cap_done = True
             items.append(dict(box=list(B.CAP), color=cap, matrix=T(ox + x + 0.5, oy + y + 0.5, oz + z), edges=True))
@@ -96,6 +113,10 @@ def main():
     if models.exists() or models.is_symlink():
         models.unlink() if models.is_symlink() else shutil.rmtree(models)
     models.symlink_to(B.MODELS)
+    pieces = R / "pieces"
+    if pieces.is_symlink():
+        pieces.unlink()
+    pieces.symlink_to(B.PKG.parent / "pieces")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(R))
     http.server.ThreadingHTTPServer.allow_reuse_address = True
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8765), handler)
@@ -113,9 +134,9 @@ def main():
         # 1 assembled board in play, trays beside it
         items = board()
         items.append(stl("cassette", GREY, T(-60, -95 - Wc - 14, 0)))
-        items += tray_pieces(-60, -95 - Wc - 14, 0, WHITE, RED)
+        items += tray_pieces(-60, -95 - Wc - 14, 0, WHITE, RED, pawn="cat-capstone")
         items.append(stl("cassette", GREY, T(60 - L + 0, 95 + 14, 0)))
-        items += tray_pieces(60 - L, 95 + 14, 0, INK, RED)
+        items += tray_pieces(60 - L, 95 + 14, 0, INK, RED, pawn="witch-capstone")
         shoot(page, "01-ready-to-play", dict(size, width=1800, height=1300, items=items, view=[-0.25, -0.75, 1.1], fov=24),
               "Ready to play", "4 board quarters joined. Each player keeps their own tray of pieces.")
 
@@ -124,17 +145,17 @@ def main():
               "Board: 4 identical jigsaw quarters", "Press the knobs down into the sockets. Every quarter is the same print.")
 
         # 3 tray close-up
-        items = [stl("cassette", GREY, T(0, 0, 0))] + tray_pieces(0, 0, 0, WHITE, RED)
-        items += [stl("cassette", GREY, T(0, Wc + 20, 0))]
+        items = [stl("cassette", GREY, T(0, 0, 0))] + tray_pieces(0, 0, 0, WHITE, RED, pawn="cat-capstone")
+        items += [stl("cassette", GREY, T(0, Wc + 20, 0))] + tray_pieces(0, Wc + 20, 0, INK, RED)
         shoot(page, "03-player-tray", dict(size, items=items, view=[-0.45, -0.9, 0.9], fov=22),
-              "Player tray (one per player)", f"21 flats in stacks of 3, capstone in the long well. {L:.0f} × {Wc:.0f} × {Hc:.0f} mm.")
+              "Player tray (one per player)", f"Front: pawn standing upright. Back: flat capstone + 2 flats. {L:.0f}×{Wc:.0f}×{Hc:.0f} mm")
 
         # 4 packing order, exploded
         S = B.BOX_WALL + B.SLIDE
         items = [stl("box-base", NAVY, T(0, 0, 0))]
         z = B.BOX_FLOOR + 22
-        items += [stl("cassette", GREY, T(S, S, z))] + tray_pieces(S, S, z, WHITE, RED)
-        items += [stl("cassette", "#4a4a4a", T(S, S + Wc + B.CAS_GAP, z))] + tray_pieces(S, S + Wc + B.CAS_GAP, z, INK, RED)
+        items += [stl("cassette", GREY, T(S, S, z))] + tray_pieces(S, S, z, WHITE, RED, pawn="cat-capstone")
+        items += [stl("cassette", "#4a4a4a", T(S, S + Wc + B.CAS_GAP, z))] + tray_pieces(S, S + Wc + B.CAS_GAP, z, INK, RED, pawn="witch-capstone")
         z += Hc + 22
         qx0 = -B.KNOB_DEPTH
         for i in range(4):
@@ -151,6 +172,7 @@ def main():
         br.close()
     srv.shutdown()
     models.unlink()
+    pieces.unlink()
 
 
 if __name__ == "__main__":

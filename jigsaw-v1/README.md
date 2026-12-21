@@ -14,10 +14,10 @@ A much simpler Tak set. There are no hinges, hooks or sliding covers.
 |---|---|---|
 | Assembled board | 190 × 190 × 5 | 5 × 5 field, 36 mm cells, 180 mm field (same as V16 to V26) |
 | One quarter | 105.5 × 95 × 5 | includes the 10.5 mm knob |
-| Player tray | 105.9 × 47.5 × 26.4 | 8 wells: 7 square (21 mm), 1 long (27 × 21 mm) |
-| Closed box | 111.3 × 100.8 × 51 | base 20.4 tall, lid 40.6 tall, 10 mm overlap |
+| Player tray | 105.9 × 47.5 × 27.6 | 8 wells: 7 square (21 mm), 1 long (27 × 21 mm) |
+| Closed box | 111.3 × 100.8 × 52.2 | base 21.6 tall, lid 40.6 tall, 10 mm overlap |
 
-Pieces used for every fit check: the original **20 × 20 × 8 mm flats** and a capstone envelope of **26 × 20 × 8 mm** (the Cat/Witch weighted v2 capstones fit inside that envelope).
+Pieces used for every fit check: the original **20 × 20 × 8 mm flats**, the **Cat and Witch pawn capstones** (round, 19.4 mm across, 25.4 mm tall, from `pieces/*-capstone.stl`) and the flat capstone envelope of **26 × 20 × 8 mm** (weighted v2). The tray is deep enough for the pawn to stand upright, with 0.6 mm to spare.
 
 ## How the parts work
 
@@ -25,7 +25,7 @@ Pieces used for every fit check: the original **20 × 20 × 8 mm flats** and a c
 
 ![The four quarters](previews/02-board-quarters.png)
 
-**Player trays.** Each tray has 8 wells. The long well takes the capstone with 2 flats on top. The other 7 wells take 3 flats each. That's room for 23 flats, and each player needs 21. A 12 mm finger channel runs across each column of wells. It cuts through both long walls and the middle divider and goes down to 2 mm above the floor. That lets you pinch a flat from either side, and the flats (20 mm) can't fall out through it. You can also tip the tray over to pour the pieces out.
+**Player trays.** Each tray has 8 wells. The long well (26 mm deep) takes either a pawn capstone standing upright, or a flat capstone with 2 flats on top. The other 7 wells take 3 flats each, which is exactly 21 flats with a pawn, or room for 23 with a flat capstone. A 12 mm finger channel runs across each column of wells. It cuts through both long walls and the middle divider and goes down to 2 mm above the floor. That lets you pinch a flat from either side, and the flats (20 mm) can't fall out through it. You can also tip the tray over to pour the pieces out.
 
 ![Player tray](previews/03-player-tray.png)
 
@@ -49,8 +49,8 @@ These plates have not been sliced. There's no ElegooSlicer in this environment, 
 
 - All five meshes are watertight single solids. Each 3MF loads back with every named object present.
 - The four rotated quarters overlap by 0 mm² and tile the 190 mm square. The only open area is the 17.5 mm² of socket clearance.
-- The trays fit inside the box with 0.3 mm on each side and a 0.4 mm gap between them. The quarter stack fits with 0.5 mm on each side. The stack height is 46.4 mm against 47 mm of inside height.
-- Each tray holds 23 flats and 1 capstone, against the 21 and 1 needed.
+- The trays fit inside the box with 0.3 mm on each side and a 0.4 mm gap between them. The quarter stack fits with 0.5 mm on each side. The stack height is 47.6 mm against 48.2 mm of inside height.
+- Each tray holds 21 flats plus a pawn capstone standing upright (0.6 mm headroom), or 23 flats plus a flat capstone. Each player needs 21 flats and 1 capstone.
 
 Nothing here has been printed yet. Knob fit, lid friction and tray handling all still need a physical check.
 
