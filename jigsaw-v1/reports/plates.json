@@ -1,0 +1,37 @@
+[
+  {
+    "file": "PRINT/01-board-quarters-x4.3mf",
+    "objects": [
+      "quarter-1",
+      "quarter-2",
+      "quarter-3",
+      "quarter-4"
+    ],
+    "footprint": [
+      219.0,
+      198.0
+    ]
+  },
+  {
+    "file": "PRINT/02-cassettes-x2.3mf",
+    "objects": [
+      "cassette-1",
+      "cassette-2"
+    ],
+    "footprint": [
+      105.9,
+      105.0
+    ]
+  },
+  {
+    "file": "PRINT/03-box-base-and-lid.3mf",
+    "objects": [
+      "box-base",
+      "box-lid-upside-down"
+    ],
+    "footprint": [
+      211.6,
+      111.3
+    ]
+  }
+]

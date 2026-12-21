@@ -1,0 +1,8 @@
+manifold3d
+shapely
+trimesh
+numpy
+lxml
+networkx
+pillow
+playwright
