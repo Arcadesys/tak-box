@@ -1,16 +1,55 @@
 [
   {
-    "file": "PRINT/01-board-quarters-x4.3mf",
-    "objects": [
-      "quarter-1",
-      "quarter-2",
-      "quarter-3",
-      "quarter-4"
+    "file": "PRINT/01-board-quarters-x4-CANVAS.3mf",
+    "layer_height": "0.1",
+    "prime_tower_xy_width": [
+      212.0,
+      212.0,
+      35.0
     ],
-    "footprint": [
-      219.0,
-      198.0
-    ]
+    "parts": [
+      {
+        "part": "quarter-1-body",
+        "slot": 1,
+        "mesh_and_slot_readback": true
+      },
+      {
+        "part": "quarter-1-grid",
+        "slot": 2,
+        "mesh_and_slot_readback": true
+      },
+      {
+        "part": "quarter-2-body",
+        "slot": 1,
+        "mesh_and_slot_readback": true
+      },
+      {
+        "part": "quarter-2-grid",
+        "slot": 2,
+        "mesh_and_slot_readback": true
+      },
+      {
+        "part": "quarter-3-body",
+        "slot": 1,
+        "mesh_and_slot_readback": true
+      },
+      {
+        "part": "quarter-3-grid",
+        "slot": 2,
+        "mesh_and_slot_readback": true
+      },
+      {
+        "part": "quarter-4-body",
+        "slot": 1,
+        "mesh_and_slot_readback": true
+      },
+      {
+        "part": "quarter-4-grid",
+        "slot": 2,
+        "mesh_and_slot_readback": true
+      }
+    ],
+    "prime_tower_clear_of_parts": true
   },
   {
     "file": "PRINT/02-cassettes-x2.3mf",

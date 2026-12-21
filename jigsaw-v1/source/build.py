@@ -37,7 +37,8 @@ MARGIN = 5.0
 Q = HALF + MARGIN                # 95: quarter body edge
 BOARD_T = 5.0
 GROOVE_W = 1.6
-GROOVE_D = 0.8
+GROOVE_D = 0.6                   # inlay sunk into the body (six 0.10 mm layers)
+RIDGE_H = 0.2                    # inlay stands this proud: felt, but stones still slide
 OUTER_R = 3.0                    # only the true outside corner is rounded
 
 # jigsaw knob, measured along the seam (u) and out of the seam (s)
@@ -161,7 +162,7 @@ def build_quarter():
     # grid on the quarter, plus the parts of other quarters' lines that land on our knob
     rot = [affinity.rotate(lines, a, origin=(0, 0)) for a in (0, 90, 180, 270)]
     marks = unary_union(rot + [centre_mark()]).intersection(shape)
-    inlay = extrude(marks, GROOVE_D, BOARD_T - GROOVE_D)
+    inlay = extrude(marks, GROOVE_D + RIDGE_H, BOARD_T - GROOVE_D)
     body = body - inlay
     return body, inlay, shape
 
@@ -260,7 +261,7 @@ def main():
     # the cassettes need at least 4 columns of wells
     L, W, H = cassette_dims(inner_x, inner_y)
     cassette, cinfo = build_cassette(L, W, H)
-    contents = dict(cassette=H, total=H + 4 * BOARD_T)
+    contents = dict(cassette=H, total=H + 4 * (BOARD_T + RIDGE_H))
     base, lid, binfo = build_box(inner_x, inner_y, contents)
 
     parts = {
@@ -304,6 +305,7 @@ def main():
         units="mm",
         pieces=dict(flat=FLAT, capstone=CAP, per_player=dict(flats=FLATS_PER_PLAYER, capstones=CAPS_PER_PLAYER)),
         board=dict(field=FIELD, cell=CELL, assembled=(2 * Q, 2 * Q), thickness=BOARD_T,
+                   grid_inlay=dict(sunk=GROOVE_D, raised_ridge=RIDGE_H, width=GROOVE_W),
                    quarter_envelope=(round(stack_x, 2), round(stack_y, 2)),
                    knob=dict(depth=KNOB_DEPTH, mouth_width=round(2 * NECK_HALF, 2),
                              head_width=round(head[2] - head[0], 2), fit_per_side=FIT),

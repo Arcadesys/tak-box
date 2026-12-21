@@ -4,7 +4,7 @@ A 3D-printed travel case for a 5 × 5 game of Tak, with interchangeable themed p
 
 ## New simpler direction: [jigsaw v1](jigsaw-v1/README.md)
 
-Four identical board quarters press together like a jigsaw (190 mm board, same 36 mm cells). Each player gets a removable tray holding 21 flats and a capstone. Trays fit the Cat/Witch pawn capstones standing upright. Everything packs into a 111 × 101 × 52 mm box with a slip-over lid. No hinges or hooks. Digital checks only; nothing printed yet.
+Four identical board quarters press together like a jigsaw (190 mm board, same 36 mm cells), printed on CANVAS with a white grid standing 0.2 mm proud. Each player gets a removable tray holding 21 flats and a capstone. Trays fit the Cat/Witch pawn capstones standing upright. Everything packs into a 111 × 101 × 53 mm box with a slip-over lid. No hinges or hooks. Digital checks only; nothing printed yet.
 
 ## V26 — captive main hinges and tab-free boards
 
