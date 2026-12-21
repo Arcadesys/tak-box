@@ -2,6 +2,10 @@
 
 Updated October 8, 2026. This brief combines the current repository with Austen's recent Tak design conversations. Source files and measured print reports take precedence over concept imagery or older conversation summaries.
 
+### New direction: jigsaw v1 — December 21
+
+The user asked for a much simpler set: a four-part board that joins like a jigsaw instead of folding, pieces stored in two cassettes, and a box for everything. The cassettes double as per-player trays at the table, so nobody sorts loose pieces. See [jigsaw-v1](../jigsaw-v1/README.md). It uses the same 36 mm cells and 20 × 20 × 8 flats, with a 26 × 20 × 8 capstone envelope. Digital checks only.
+
 ### Weighted sample for the printed V26 case — October 8
 
 The user now requests the same four-piece sample in black and explicitly authorizes its printer dispatch. A [separate black regular PLA slice](../pieces/weighted-flat-capstones-v2/BLACK/README.md) passes eight-object readback and 32 snap-path probes, estimating **36m 32s / 9.57 g**. Stored generic PLA settings are 210/60 °C, slot 1. The user confirms black regular PLA in physical slot 1. Native ElegooSlicer and Finder control timed out; printer-ready state and UI load are unverified. No printer job was submitted. Silk delivery and geometry remain preserved.

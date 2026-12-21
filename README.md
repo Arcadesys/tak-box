@@ -2,6 +2,10 @@
 
 A 3D-printed travel case for a 5 × 5 game of Tak, with interchangeable themed piece sets for custom gifts. The original pieces are Team Cat / Team Witch. Printed in PLA on an Elegoo Centauri Carbon 2.
 
+## New simpler direction: [jigsaw v1](jigsaw-v1/README.md)
+
+Four identical board quarters press together like a jigsaw (190 mm board, same 36 mm cells). Each player gets a removable tray holding 21 flats and a capstone. Trays fit the Cat/Witch pawn capstones standing upright. Everything packs into a 111 × 101 × 52 mm box with a slip-over lid. No hinges or hooks. Digital checks only; nothing printed yet.
+
 ## V26 — captive main hinges and tab-free boards
 
 The corrected main hinges have a printed axle fixed between two supports on one half, trapping the other half’s central moving barrel. [Review the hinge section](v26/previews/17-main-hinge-section.png) and [print guide](v26/START-HERE.md).
