@@ -174,6 +174,71 @@ def rob_capstone():
         body = body.cut(ring.cut(pupil))
     return body
 
+
+# ------------------------------------------- emblems traced from Meshy pawns
+# The flats carry the front silhouette of the top of Austen's Meshy pawns
+# (models/*-pawn.stl, made by source/meshy_import.py): ROB's head, neck and
+# arms, and the shamrock's three leaves.
+PX = 40.0   # raster resolution, pixels per mm
+
+
+def front_silhouette(stl, zmin):
+    """Shapely polygon of the mesh seen from the front (-Y), above zmin."""
+    import numpy as np
+    import trimesh
+    from PIL import Image, ImageDraw
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    from skimage import measure
+    m = trimesh.load(stl)
+    tri = m.triangles[:, :, [0, 2]]                      # (x, z)
+    tri = tri[(tri[:, :, 1] >= zmin).any(axis=1)]
+    x0, z0 = tri[:, :, 0].min() - 1, zmin
+    w = int((tri[:, :, 0].max() + 1 - x0) * PX)
+    h = int((tri[:, :, 1].max() + 1 - z0) * PX)
+    img = Image.new('L', (w, h), 0)
+    d = ImageDraw.Draw(img)
+    for t in tri:
+        d.polygon([((x - x0) * PX, h - (z - z0) * PX) for x, z in t], fill=255)
+    a = np.array(img)
+    a[-1:, :] = 0                                         # cut flat at zmin
+    polys = []
+    for c in measure.find_contours(np.pad(a, 1), 127):
+        pts = [((col - 1) / PX + x0, (h - (row - 1)) / PX + z0) for row, col in c]
+        if len(pts) > 3:
+            polys.append(Polygon(pts).buffer(0))
+    outer = unary_union([p for p in polys if p.area > 0.5])
+    return outer.simplify(0.04)
+
+
+def emblem_from_silhouette(poly, size, keep_extra=()):
+    """Centre poly and fit it in a size x size square; returns tak_pieces prims."""
+    from shapely import affinity
+    minx, miny, maxx, maxy = poly.bounds
+    k = size / max(maxx - minx, maxy - miny)
+    cx, cy = (minx + maxx) / 2, (miny + maxy) / 2
+    poly = affinity.scale(affinity.translate(poly, -cx, -cy), k, k, origin=(0, 0))
+    geoms = getattr(poly, 'geoms', [poly])
+    recess = [('poly', list(g.exterior.coords)[:-1]) for g in geoms]
+    keep = [('poly', list(i.coords)[:-1]) for g in geoms for i in g.interiors if i.length > 1.0]
+    keep += [('circ', (x - cx) * k, (y - cy) * k, r * k) for x, y, r in keep_extra]
+    return recess, keep
+
+
+EMBLEM_SIZE = 15.0   # on the 20 mm flat face
+
+
+def rob_meshy_flat():
+    sil = front_silhouette(PKG / 'models' / 'rob-pawn.stl', zmin=12.8)
+    # ROB's two big eyes stay raised inside the recessed head
+    eyes = [(-1.75, 23.3, 1.05), (1.75, 23.3, 1.05)]
+    return engraved_flat(emblem_from_silhouette(sil, EMBLEM_SIZE, eyes))
+
+
+def shamrock_meshy_flat():
+    sil = front_silhouette(PKG / 'models' / 'shamrock-pawn.stl', zmin=16.6)
+    return engraved_flat(emblem_from_silhouette(sil, EMBLEM_SIZE))
+
 # --------------------------------------------------------------------- export
 def check(name, obj, stl):
     """Measure the exported mesh, which is what gets printed."""
@@ -181,7 +246,7 @@ def check(name, obj, stl):
     import trimesh
     m = trimesh.load(stl)
     lo, hi = m.bounds
-    return {"name": name, "brep_valid": obj.val().isValid(), "watertight": bool(m.is_watertight),
+    return {"name": name, "brep_valid": obj.val().isValid() if obj is not None else None, "watertight": bool(m.is_watertight),
             "volume_mm3": round(float(m.volume), 1),
             "size_mm": [round(float(x), 2) for x in hi - lo],
             "max_radius_mm": round(float(np.hypot(m.vertices[:, 0], m.vertices[:, 1]).max()), 2)}
@@ -190,12 +255,18 @@ def check(name, obj, stl):
 if __name__ == '__main__':
     out = PKG / "models"
     out.mkdir(exist_ok=True)
-    parts = {"shamrock-flat": shamrock_flat(), "shamrock-pawn": shamrock_capstone(),
-             "rob-flat": rob_flat(), "rob-pawn": rob_capstone()}
+    # Main set: Austen's Meshy pawns (imported by meshy_import.py) and flats
+    # engraved with their silhouettes. The drawn "-simple" pawns and flats are
+    # support-free alternates.
+    parts = {"shamrock-flat": shamrock_meshy_flat(), "rob-flat": rob_meshy_flat(),
+             "shamrock-flat-simple": shamrock_flat(), "shamrock-pawn-simple": shamrock_capstone(),
+             "rob-flat-simple": rob_flat(), "rob-pawn-simple": rob_capstone()}
     report = []
     for name, obj in parts.items():
         cq.exporters.export(obj, str(out / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         report.append(check(name, obj, out / f"{name}.stl"))
+    for name in ("shamrock-pawn", "rob-pawn"):
+        report.append(check(name + " (Meshy)", None, out / f"{name}.stl"))
     (PKG / "reports").mkdir(exist_ok=True)
     (PKG / "reports" / "pieces.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))

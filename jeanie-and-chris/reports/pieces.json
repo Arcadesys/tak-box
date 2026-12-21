@@ -3,6 +3,30 @@
   "name": "shamrock-flat",
   "brep_valid": true,
   "watertight": true,
+  "volume_mm3": 2963.3,
+  "size_mm": [
+   20.0,
+   20.0,
+   8.0
+  ],
+  "max_radius_mm": 13.31
+ },
+ {
+  "name": "rob-flat",
+  "brep_valid": true,
+  "watertight": true,
+  "volume_mm3": 3012.5,
+  "size_mm": [
+   20.0,
+   20.0,
+   8.0
+  ],
+  "max_radius_mm": 13.31
+ },
+ {
+  "name": "shamrock-flat-simple",
+  "brep_valid": true,
+  "watertight": true,
   "volume_mm3": 3003.8,
   "size_mm": [
    20.0,
@@ -12,7 +36,7 @@
   "max_radius_mm": 13.31
  },
  {
-  "name": "shamrock-pawn",
+  "name": "shamrock-pawn-simple",
   "brep_valid": true,
   "watertight": true,
   "volume_mm3": 3661.5,
@@ -24,7 +48,7 @@
   "max_radius_mm": 9.7
  },
  {
-  "name": "rob-flat",
+  "name": "rob-flat-simple",
   "brep_valid": true,
   "watertight": true,
   "volume_mm3": 3033.9,
@@ -36,7 +60,7 @@
   "max_radius_mm": 13.31
  },
  {
-  "name": "rob-pawn",
+  "name": "rob-pawn-simple",
   "brep_valid": true,
   "watertight": true,
   "volume_mm3": 2641.8,
@@ -46,5 +70,29 @@
    25.4
   ],
   "max_radius_mm": 9.7
+ },
+ {
+  "name": "shamrock-pawn (Meshy)",
+  "brep_valid": null,
+  "watertight": true,
+  "volume_mm3": 802.3,
+  "size_mm": [
+   11.74,
+   11.74,
+   25.4
+  ],
+  "max_radius_mm": 5.87
+ },
+ {
+  "name": "rob-pawn (Meshy)",
+  "brep_valid": null,
+  "watertight": true,
+  "volume_mm3": 1158.4,
+  "size_mm": [
+   12.71,
+   14.37,
+   25.4
+  ],
+  "max_radius_mm": 8.88
  }
 ]

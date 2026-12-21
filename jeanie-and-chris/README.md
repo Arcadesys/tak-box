@@ -4,7 +4,25 @@ This is a commission fork of [jigsaw v1](../jigsaw-v1/README.md). It starts as a
 
 ## Commission notes
 
-- Customisations: none yet.
+Two teams: **Shamrock** and **ROB** (a stylised take on the R.O.B. robot).
+
+![The two teams](previews/06-pieces.png)
+
+| Part | File | Size (mm) | Notes |
+|---|---|---|---|
+| Shamrock pawn | `models/shamrock-pawn.stl` | 11.7 × 11.7 × 25.4 | Austen's Meshy model (task `cb0ae6b8`) |
+| ROB pawn | `models/rob-pawn.stl` | 12.7 × 14.4 × 25.4 | Austen's Meshy model (task `b166160d`) |
+| Shamrock flat | `models/shamrock-flat.stl` | 20 × 20 × 8 | shamrock outline traced from the pawn, recessed 0.6 mm on both faces |
+| ROB flat | `models/rob-flat.stl` | 20 × 20 × 8 | ROB head, neck and arms outline, with the two eyes left raised |
+| `*-simple` alternates | `models/*-simple.stl` | pawns 19.4 × 25.4 | drawn in CadQuery, print upright with no supports |
+
+How to rebuild: download the two GLBs from Meshy, then run `source/meshy_import.py ROB.glb SHAMROCK.glb`, then `source/pieces.py`, then `source/render.py`. The import turns each model Z-up, scales it to the 25.4 mm pawn height, reduces it to 200k faces and repairs it to one watertight solid.
+
+Things to check on the first print (digital checks only so far):
+
+- **ROB's arms and hands stick out forward**, so ROB needs supports when it prints upright. The shamrock leaves are a thin upright fan (about 2.2 mm thick) and print without supports.
+- **The thin necks.** The ROB neck is about 2.9 × 2.0 mm, and the shamrock stem is about 3.3 mm across. Print one of each and check they aren't fragile.
+- Both Meshy pawns fit the tray's long well (27 × 21 mm, 26 mm deep). They are slimmer than the Cat/Witch pawns because the 25.4 mm height sets the scale.
 
 ---
 

@@ -171,10 +171,10 @@ def main():
         items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
                  stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]
         shoot(page, "06-pieces", dict(size, width=1600, height=1300, items=items, view=[0.0, -1.0, 0.75], fov=22),
-              "Shamrock team and ROB team", "Pawns at the back, flats at the front. Emblems on both faces.")
+              "Shamrock team and ROB team", "Pawns from Meshy. Flats engraved with their outlines, both faces.")
         items = [stl("shamrock-pawn", GREEN, T(-12, 0, 0)), stl("rob-pawn", SILVER, T(12, 0, 0))]
         shoot(page, "07-pawns-front", dict(size, width=1600, height=1300, items=items, view=[0.0, -1.0, 0.18], fov=20),
-              "The two pawns, front view", "Both 19.4 mm across and 25.4 mm tall. They print upright with no supports.")
+              "The two pawns, front view", "Austen's Meshy models at 25.4 mm tall. ROB 12.7 x 14.4 mm, shamrock 11.7 mm wide.")
         br.close()
     srv.shutdown()
     models.unlink()
