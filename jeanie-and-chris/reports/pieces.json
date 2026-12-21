@@ -3,7 +3,7 @@
   "name": "shamrock-flat",
   "brep_valid": true,
   "watertight": true,
-  "volume_mm3": 2963.3,
+  "volume_mm3": 2954.5,
   "size_mm": [
    20.0,
    20.0,
@@ -15,7 +15,7 @@
   "name": "rob-flat",
   "brep_valid": true,
   "watertight": true,
-  "volume_mm3": 3012.5,
+  "volume_mm3": 3000.1,
   "size_mm": [
    20.0,
    20.0,
@@ -75,7 +75,7 @@
   "name": "shamrock-pawn (Meshy)",
   "brep_valid": null,
   "watertight": true,
-  "volume_mm3": 802.3,
+  "volume_mm3": 865.4,
   "size_mm": [
    11.74,
    11.74,
@@ -87,7 +87,7 @@
   "name": "rob-pawn (Meshy)",
   "brep_valid": null,
   "watertight": true,
-  "volume_mm3": 1158.4,
+  "volume_mm3": 1262.3,
   "size_mm": [
    12.71,
    14.37,

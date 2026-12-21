@@ -16,12 +16,12 @@ Two teams: **Shamrock** and **ROB** (a stylised take on the R.O.B. robot).
 | ROB flat | `models/rob-flat.stl` | 20 × 20 × 8 | ROB head, neck and arms outline, with the two eyes left raised |
 | `*-simple` alternates | `models/*-simple.stl` | pawns 19.4 × 25.4 | drawn in CadQuery, print upright with no supports |
 
-How to rebuild: download the two GLBs from Meshy, then run `source/meshy_import.py ROB.glb SHAMROCK.glb`, then `source/pieces.py`, then `source/render.py`. The import turns each model Z-up, scales it to the 25.4 mm pawn height, reduces it to 200k faces and repairs it to one watertight solid.
+How to rebuild: download the two GLBs from Meshy, then run `source/meshy_import.py ROB.glb SHAMROCK.glb`, then `source/pieces.py`, then `source/render.py`. The import turns each model Z-up, scales it to the 25.4 mm pawn height, reduces it to 200k faces, repairs it to one watertight solid and thickens the neck.
 
 Things to check on the first print (digital checks only so far):
 
 - **ROB's arms and hands stick out forward**, so ROB needs supports when it prints upright. The shamrock leaves are a thin upright fan (about 2.2 mm thick) and print without supports.
-- **The thin necks.** The ROB neck is about 2.9 × 2.0 mm, and the shamrock stem is about 3.3 mm across. Print one of each and check they aren't fragile.
+- **Necks are thickened.** As imported, the ROB neck was only 2.0 × 2.9 mm and the shamrock's leaf joint was 2.1 mm. `meshy_import.py` now merges a solid round core into each one (`NECK_CORES`). The ROB neck and the shamrock stem are now 4.8 mm across, and the ROB lower stem is 5.6 mm. The thinnest part of the ROB pawn is now 4.45 mm. On the shamrock, the only thinner part is the leaf blades themselves (about 2.2 mm).
 - Both Meshy pawns fit the tray's long well (27 × 21 mm, 26 mm deep). They are slimmer than the Cat/Witch pawns because the 25.4 mm height sets the scale.
 
 ---
