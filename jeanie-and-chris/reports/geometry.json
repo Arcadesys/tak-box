@@ -135,9 +135,51 @@
     "lid_height": 41.4,
     "cassettes_stand_above_rim": 8.0,
     "lid_overlap": 10.0,
-    "lid_fit_per_side": 0.2
+    "lid_fit_per_side": 0.2,
+    "snap": {
+      "bumps": 4,
+      "on": "long walls",
+      "centre_from_corner": 24.0,
+      "length": 12.0,
+      "wall_flex_needed": 0.4,
+      "groove_depth": 0.5,
+      "wall_left_behind_groove": 0.7,
+      "finger_notch": [
+        22.0,
+        3.0
+      ],
+      "rigid_overlap_mm3_by_lift_mm": {
+        "0": 0.0,
+        "0.05": 0.0,
+        "0.5": 7.68,
+        "1": 14.28,
+        "2": 15.36,
+        "3": 15.36,
+        "4": 15.36,
+        "4.9": 9.6,
+        "6": 0.0,
+        "8": 0.0,
+        "12": 0.0
+      }
+    }
   },
   "meshes": {
+    "snap-trial-base-ring": {
+      "watertight": true,
+      "volume_cm3": 6.82,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          9.6
+        ],
+        [
+          111.3,
+          100.8,
+          21.6
+        ]
+      ]
+    },
     "board-quarter": {
       "watertight": true,
       "volume_cm3": 44.58,
@@ -188,7 +230,7 @@
     },
     "box-base": {
       "watertight": true,
-      "volume_cm3": 36.72,
+      "volume_cm3": 36.7,
       "bounds": [
         [
           0.0,
@@ -204,7 +246,7 @@
     },
     "box-lid": {
       "watertight": true,
-      "volume_cm3": 41.32,
+      "volume_cm3": 41.23,
       "bounds": [
         [
           0.0,

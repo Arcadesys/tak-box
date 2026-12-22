@@ -6,3 +6,5 @@ lxml
 networkx
 pillow
 playwright
+scikit-fem
+scipy

@@ -58,6 +58,15 @@ SLIDE = 0.3                      # contents to box wall, each side
 LIP_H = 10.0                     # lid skirt overlap on the base
 LIP_STEP = 1.2                   # base wall is thinned by this where the lid slides on
 LID_FIT = 0.2                    # skirt clearance, each side
+# snap fit, sized for PLA: 4 bumps inside the lid (2 on each long wall) click into grooves in the base lip
+SNAP_IN = 24.0                   # bump centre from the box corner; closer to the corner is much stiffer
+SNAP_L = 12.0                    # bump length along the wall
+SNAP_Z = 5.0                     # bump centre above the lid rim (middle of the 10 mm overlap)
+SNAP_P = 0.6                     # bump height; minus LID_FIT = 0.4 mm that the wall must flex
+SNAP_FLAT = 0.2                  # half height of the bump's flat tip; both flanks are 45 deg
+SNAP_GROOVE = 0.5                # groove depth in the 1.2 mm base lip (0.7 mm of wall stays)
+SNAP_PLAY = 0.5                  # extra groove length at each end
+NOTCH_W, NOTCH_H = 22.0, 3.0     # finger notch in the lid rim, middle of each short side
 CASSETTE_PROUD = 8.0             # cassettes stand this far above the base rim (grab them)
 
 CAS_FLOOR = 1.6
@@ -210,6 +219,17 @@ def build_cassette(L, W, H):
 
 
 # ================================================================ box
+def snap_prism(depth, half_tip, length, x, y_face, z, sign):
+    """45-degree ridge along X. Its foot is on the plane y=y_face and it points along sign*Y."""
+    foot = half_tip + depth
+    e = 0.05                                     # sink the foot so the union/cut is clean
+    prof = Polygon([(-e, -foot - e), (depth, -half_tip), (depth, half_tip), (-e, foot + e)])
+    prof = affinity.scale(prof, sign, 1, origin=(0, 0))
+    ridge = Manifold.extrude(to_cs(prof), length)                  # (y, z, x)
+    ridge = ridge.transform(np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+    return ridge.translate((x - length / 2, y_face, z))
+
+
 def build_box(inner_x, inner_y, contents_h):
     OX, OY = inner_x + 2 * BOX_WALL, inner_y + 2 * BOX_WALL
     base_inner_h = contents_h["cassette"] - CASSETTE_PROUD
@@ -243,9 +263,29 @@ def build_box(inner_x, inner_y, contents_h):
         ribs.append(box(sx0 - 0.01, cy + (fy - 0.5) * inner_y - rw / 2, ix0, cy + (fy - 0.5) * inner_y + rw / 2))
         ribs.append(box(ix1, cy + (fy - 0.5) * inner_y - rw / 2, sx1 + 0.01, cy + (fy - 0.5) * inner_y + rw / 2))
     lid = lid + extrude(unary_union(ribs), lid_h - LID_TOP - rib_bottom, rib_bottom)
+    # snap fit on the two long walls
+    for x in (SNAP_IN, OX - SNAP_IN):
+        for face, inward in ((LIP_STEP, 1), (OY - LIP_STEP, -1)):
+            base = base - snap_prism(SNAP_GROOVE, SNAP_FLAT, SNAP_L + 2 * SNAP_PLAY, x, face, shoulder_z + SNAP_Z, inward)
+            lid = lid + snap_prism(SNAP_P, SNAP_FLAT, SNAP_L, x, face - inward * LID_FIT, SNAP_Z, inward)
+    # finger notches on the short sides: lift here to pop the lid
+    notch = Polygon([(-NOTCH_W / 2, -1), (NOTCH_W / 2, -1), (NOTCH_W / 2, 0),
+                     (NOTCH_W / 2 - NOTCH_H, NOTCH_H), (-NOTCH_W / 2 + NOTCH_H, NOTCH_H), (-NOTCH_W / 2, 0)])
+    bar = Manifold.extrude(to_cs(notch), OX + 2)                   # (y, z, x)
+    bar = bar.transform(np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+    lid = lid - bar.translate((-1, OY / 2, 0))
     return base, lid, dict(outer=(OX, OY, closed_h), base_h=base_h, lid_h=lid_h,
                            shoulder_z=shoulder_z, inside_h=inside_h,
                            rib_bottom_above_base_rim=rib_bottom - (base_h - shoulder_z))
+
+
+def check_snap(base, lid, shoulder_z):
+    """Overlap volume (mm3) of the rigid lid and base as the lid lifts off."""
+    lifts = [0, 0.05, 0.5, 1, 2, 3, 4, 4.9, 6, 8, 12]
+    vol = {str(h): round((base ^ lid.translate((0, 0, shoulder_z + h))).volume(), 4) for h in lifts}
+    assert vol["0"] < 1e-3 and vol["12"] < 1e-3, vol          # free when shut, free when off
+    assert vol["1"] > 1, vol                                  # blocked in between, so it holds
+    return vol
 
 
 # ================================================================ main
@@ -264,7 +304,10 @@ def main():
     contents = dict(cassette=H, total=H + 4 * (BOARD_T + RIDGE_H))
     base, lid, binfo = build_box(inner_x, inner_y, contents)
 
+    snap = check_snap(base, lid, binfo["shoulder_z"])
     parts = {
+        # just the top of the base: with one real lid it tests the click before the full base is printed
+        "snap-trial-base-ring": base ^ extrude(box(-5, -5, 200, 200), 20, binfo["shoulder_z"] - 2),
         "board-quarter": quarter,
         "board-quarter-grid-inlay": inlay,
         "cassette": cassette,
@@ -322,7 +365,11 @@ def main():
         box=dict(inner=(round(inner_x, 2), round(inner_y, 2), round(binfo["inside_h"], 2)),
                  closed_outer=tuple(round(v, 2) for v in binfo["outer"]),
                  base_height=round(binfo["base_h"], 2), lid_height=round(binfo["lid_h"], 2),
-                 cassettes_stand_above_rim=CASSETTE_PROUD, lid_overlap=LIP_H, lid_fit_per_side=LID_FIT),
+                 cassettes_stand_above_rim=CASSETTE_PROUD, lid_overlap=LIP_H, lid_fit_per_side=LID_FIT,
+                 snap=dict(bumps=4, on="long walls", centre_from_corner=SNAP_IN, length=SNAP_L,
+                           wall_flex_needed=round(SNAP_P - LID_FIT, 2), groove_depth=SNAP_GROOVE,
+                           wall_left_behind_groove=round(LIP_STEP - SNAP_GROOVE, 2),
+                           finger_notch=(NOTCH_W, NOTCH_H), rigid_overlap_mm3_by_lift_mm=snap)),
         meshes={n: dict(watertight=bool(t.is_watertight), volume_cm3=round(t.volume / 1000, 2),
                         bounds=np.round(t.bounds, 2).tolist()) for n, t in meshes.items()},
     )
