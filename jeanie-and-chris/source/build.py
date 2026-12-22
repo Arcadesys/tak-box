@@ -76,6 +76,10 @@ STACK = 3                        # flats per standard well
 HEADROOM = 0.6
 SLOT_W = 12.0                    # finger channel across each column of wells
 SLOT_KEEP = 2.0                  # wall left below the channel (retains the bottom flat)
+# round seat for the pawn in the long well: stops the slim Shamrock and ROB pawns from tipping over
+SEAT_D = 13.2                    # pawn bases are 11.7 (shamrock) and 12.7 (ROB) across
+SEAT_H = 3.0                     # seat depth; the pawn still stands on the tray floor
+SEAT_LEAD = 0.8                  # 45 deg lead-in so the pawn drops in easily
 CAS_R = 2.0
 CAS_GAP = 0.4                    # between the two cassettes
 
@@ -215,7 +219,16 @@ def build_cassette(L, W, H):
         x += cw + wall_x
     slot_m = extrude(unary_union(slots), H, CAS_FLOOR + SLOT_KEEP)
     m = shell - cav - slot_m
-    return m, dict(wall_x=wall_x, wall_y=wall_y, wells=[w[:4] for w in wells])
+    # pawn seat: fill the bottom of the long well, then bore the round seat down to the tray floor
+    px, py, pw, pd, _ = wells[0]
+    e = 0.05                                     # overlap the walls so the union is clean
+    seat = extrude(box(px - e, py - e, px + pw + e, py + pd + e), SEAT_H + e, CAS_FLOOR - e)
+    r, top = SEAT_D / 2, CAS_FLOOR + SEAT_H
+    bore = Manifold.cylinder(SEAT_H + 1, r, r, 96).translate((0, 0, CAS_FLOOR))
+    lead = Manifold.cylinder(SEAT_LEAD + e, r, r + SEAT_LEAD + e, 96).translate((0, 0, top - SEAT_LEAD))
+    m = m + (seat - (bore + lead).translate((px + pw / 2, py + pd / 2, 0)))
+    return m, dict(wall_x=wall_x, wall_y=wall_y, wells=[w[:4] for w in wells],
+                   pawn_seat=dict(diameter=SEAT_D, depth=SEAT_H, centre=(round(px + pw / 2, 2), round(py + pd / 2, 2))))
 
 
 # ================================================================ box
@@ -338,7 +351,7 @@ def main():
 
     # cassette capacity
     std_wells = 7
-    flat_capacity = std_wells * STACK + 2   # long well: flat capstone + 2 flats, or the pawn alone
+    flat_capacity = std_wells * STACK       # the long well holds the pawn only
     well_depth = H - CAS_FLOOR
     pawn = dict(diameter=PAWN[0], height=PAWN[1], well_depth=round(well_depth, 2),
                 headroom=round(well_depth - PAWN[1], 2),
@@ -358,7 +371,7 @@ def main():
                    socket_clearance_area_mm2=round(union.area and (target.area - corners_lost - union.area), 3)),
         cassette=dict(size=(round(L, 2), round(W, 2), round(H, 2)), wells=cinfo["wells"],
                       wall_x=round(cinfo["wall_x"], 2), wall_y=round(cinfo["wall_y"], 2),
-                      flat_capacity=flat_capacity, capstone_capacity=1,
+                      flat_capacity=flat_capacity, capstone_capacity=1, pawn_seat=cinfo["pawn_seat"],
                       needs=dict(flats=FLATS_PER_PLAYER, capstones=CAPS_PER_PLAYER),
                       capacity_ok=flat_capacity >= FLATS_PER_PLAYER,
                       pawn_capstone=pawn, pawn_ok=pawn['headroom'] > 0 and pawn['flats_left_with_pawn'] >= FLATS_PER_PLAYER),

@@ -59,6 +59,8 @@ def pawn_item(name, color, cx, cy, z):
     if name not in PAWNS:
         PAWNS[name] = trimesh.load(B.MODELS / f"{name}.stl").bounds
     b = PAWNS[name]
+    if name.endswith("-pawn"):                   # stand on the pawn's own axis; ROB's hands skew its bounding box
+        return dict(stl=f"models/{name}.stl", color=color, matrix=T(cx, cy, z - b[0][2]))
     return dict(stl=f"models/{name}.stl", color=color,
                 matrix=T(cx - (b[0][0] + b[1][0]) / 2, cy - (b[0][1] + b[1][1]) / 2, z - b[0][2]))
 
@@ -82,6 +84,10 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
         else:
             n = min(3, left)
         for _ in range(n):
+            if pawn:                             # the real engraved flats of the same team
+                items.append(pawn_item(pawn.replace("-pawn", "-flat"), team, ox + x + cw / 2, oy + y + cd / 2, oz + z))
+                z += B.FLAT[2]
+                continue
             items.append(dict(box=list(B.FLAT), color=team, matrix=T(ox + x + 0.5, oy + y + 0.5, oz + z), edges=True))
             z += B.FLAT[2]
         left -= n
@@ -146,7 +152,20 @@ def main():
         items = [stl("cassette", GREY, T(0, 0, 0))] + tray_pieces(0, 0, 0, GREEN, GREEN, pawn="shamrock-pawn")
         items += [stl("cassette", GREY, T(0, Wc + 20, 0))] + tray_pieces(0, Wc + 20, 0, SILVER, SILVER, pawn="rob-pawn")
         shoot(page, "03-player-tray", dict(size, items=items, view=[-0.45, -0.9, 0.9], fov=22),
-              "Player tray (one per player)", f"Shamrock and ROB pawns stand upright in the long well. {L:.0f}×{Wc:.0f}×{Hc:.0f} mm")
+              "Piece holder (one per player)", f"21 flats and 1 pawn each. {L:.0f} × {Wc:.0f} × {Hc:.0f} mm")
+        # 10 the pawn seat, empty and in use
+        corner = trimesh.load(B.MODELS / "cassette.stl").slice_plane([31.5, 0, 0], [-1, 0, 0], cap=True)
+        corner = corner.slice_plane([0, 25, 0], [0, -1, 0], cap=True)
+        corner.export(R / "_corner.stl")
+        x, y, cw, cd = REP["cassette"]["wells"][0]
+        items = []
+        for i, pn in enumerate([None, ("shamrock-pawn", GREEN), ("rob-pawn", NAVY)]):
+            items.append(dict(stl="_corner.stl", color=GOLD, matrix=T(i * 42, 0, 0)))
+            if pn:
+                items.append(pawn_item(*pn, i * 42 + x + cw / 2, y + cd / 2, B.CAS_FLOOR))
+        shoot(page, "10-pawn-seat", dict(size, height=1000, items=items, view=[0.0, -0.8, 1.5], fov=20, zoom=0.64),
+              "New: a round seat for the pawn", "Left: empty seat. Middle: shamrock. Right: ROB. (Cut-away corner.)")
+        (R / "_corner.stl").unlink()
 
         # 4 packing order, exploded
         S = B.BOX_WALL + B.SLIDE

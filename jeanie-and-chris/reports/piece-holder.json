@@ -1,0 +1,18 @@
+{
+  "shamrock": {
+    "flats": 21,
+    "flat_overlap_mm3": 0.0,
+    "pawn_overlap_any_turn_mm3": 0.0,
+    "pawn_headroom_mm": 0.6,
+    "pawn_blocked_sideways_when_shaken_mm3": 21.36
+  },
+  "rob": {
+    "flats": 21,
+    "flat_overlap_mm3": 0.0,
+    "pawn_overlap_any_turn_mm3": 0.0,
+    "pawn_headroom_mm": 0.6,
+    "pawn_blocked_sideways_when_shaken_mm3": 37.373
+  },
+  "holder_1_overlap_with_snap_box_mm3": 0.0,
+  "holder_2_overlap_with_snap_box_mm3": 0.0
+}

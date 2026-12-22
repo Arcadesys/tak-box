@@ -102,8 +102,16 @@
     ],
     "wall_x": 3.18,
     "wall_y": 1.83,
-    "flat_capacity": 23,
+    "flat_capacity": 21,
     "capstone_capacity": 1,
+    "pawn_seat": {
+      "diameter": 13.2,
+      "depth": 3.0,
+      "centre": [
+        16.68,
+        12.33
+      ]
+    },
     "needs": {
       "flats": 21,
       "capstones": 1
@@ -214,7 +222,7 @@
     },
     "cassette": {
       "watertight": true,
-      "volume_cm3": 34.24,
+      "volume_cm3": 35.51,
       "bounds": [
         [
           0.0,
