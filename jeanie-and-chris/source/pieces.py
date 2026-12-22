@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 PKG = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PKG.parent / "pieces"))
+sys.path[:0] = [str(PKG.parent / "pieces"), str(Path(__file__).parent)]
 import cadquery as cq  # noqa: E402
 import tak_pieces as tp  # noqa: E402
 
@@ -132,6 +132,8 @@ def engraved_flat(spec):
     w, d, h = tp.FLAT
     body = (cq.Workplane('XY').box(w, d, h, centered=(True, True, False))
             .edges('|Z').fillet(2.0).faces('>Z or <Z').edges().chamfer(0.6))
+    if spec is None:
+        return body
     top = tp.emblem_cutter(spec, lambda: cq.Workplane('XY', origin=(0, 0, h - tp.ENGRAVE)),
                            tp.ENGRAVE + 0.1, False)
     bottom = tp.emblem_cutter(spec, lambda: cq.Workplane('XY', origin=(0, 0, -0.1)),
@@ -175,69 +177,128 @@ def rob_capstone():
     return body
 
 
-# ------------------------------------------- emblems traced from Meshy pawns
-# The flats carry the front silhouette of the top of Austen's Meshy pawns
-# (models/*-pawn.stl, made by source/meshy_import.py): ROB's head, neck and
-# arms, and the shamrock's three leaves.
-PX = 40.0   # raster resolution, pixels per mm
+# -------------------------------------------------------- shamrock imprint
+def shamrock_imprint():
+    """Shapely area to recess: three heart leaves with a raised centre vein, and a stem."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import unary_union
+    k = FLAT_SCALE
+    leaves = unary_union([Polygon([(x * k, y * k) for x, y in p[1]]) if p[0] == 'poly'
+                          else Point(p[1] * k, p[2] * k).buffer(p[3] * k, quad_segs=24)
+                          for p in shamrock_prims()[:-1]])
+    veins = unary_union([LineString([(r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+                                     for r in (1.9, 5.4)]).buffer(0.4, quad_segs=8) for a in LEAF_ANGLES])
+    stem = LineString([(0.5 * t * t * 3, -0.5 - 7.6 * t) for t in [i / 12 for i in range(13)]]).buffer(0.75, quad_segs=8)
+    shape = unary_union([leaves.difference(veins), stem])
+    cy = (shape.bounds[1] + shape.bounds[3]) / 2
+    from shapely import affinity
+    return affinity.translate(shape, 0, -cy)
 
 
-def front_silhouette(stl, zmin):
-    """Shapely polygon of the mesh seen from the front (-Y), above zmin."""
+# ---------------------------------------------------- ROB imprint and knurl
+# The ROB imprint is a front view of Austen's Meshy pawn, redrawn as bold shapes
+# with 0.8 mm or wider raised gaps between them: head with side tabs and two ring
+# eyes, neck, torso, and the bent arms ending in the two hand blocks. (A plain
+# silhouette trace merged the arms and torso into one blob.)
+def rob_imprint():
+    """Shapely area to recess, in mm, centred on the flat."""
+    from shapely.geometry import Point, Polygon, box
+    from shapely.ops import unary_union
+
+    def soft(g, r=0.35):                      # round the outside corners
+        return g.buffer(-r).buffer(r, quad_segs=8)
+
+    head = Polygon([(-4.2, 2.9), (4.2, 2.9), (5.2, 3.9), (5.2, 6.4), (4.2, 7.4),
+                    (-4.2, 7.4), (-5.2, 6.4), (-5.2, 3.9)])
+    tabs = unary_union([box(-6.3, 4.1, -5.0, 6.2), box(5.0, 4.1, 6.3, 6.2)])
+    top = soft(unary_union([head, tabs, box(-1.5, 0.9, 1.5, 3.2)]))
+    for sx in (-1, 1):
+        eye = Point(sx * 2.3, 5.15)
+        top = top.difference(eye.buffer(1.55, quad_segs=16)).union(eye.buffer(0.65, quad_segs=16))
+    shapes = [top, soft(Polygon([(-2.6, 0.1), (2.6, 0.1), (2.2, -4.0), (-2.2, -4.0)]))]
+    for sx in (-1, 1):
+        arm = Polygon([(sx * x, y) for x, y in [(3.4, 0.1), (5.4, 0.1), (6.6, -1.0), (6.6, -2.9), (4.7, -5.4),
+                                                (3.0, -5.4), (4.7, -2.7), (3.4, -2.7)]])
+        hand = box(min(sx * 0.6, sx * 5.0), -7.3, max(sx * 0.6, sx * 5.0), -5.1)
+        shapes.append(soft(arm.union(hand), 0.25))
+    return unary_union(shapes)
+
+
+KNURLED = "rob"        # which team gets the knurled edge: "rob" or "shamrock"
+KNURL_DEPTH = 0.6      # cut INTO the sides, so the 20 x 20 mm size never grows
+KNURL_PITCH = 16.0 / 6 # diamond width along the edge
+KNURL_BAND = 5.6       # height of the band, centred; plain rims are left above and below
+KNURL_SPAN = 15.2      # length of the band on each side; the rounded corners stay plain
+
+
+def knurl_cutter():
+    """90-degree V grooves along both diagonals on all four sides (a Manifold)."""
+    import numpy as np
+    from manifold3d import CrossSection, Manifold
+    w, _, h = tp.FLAT
+    d, over = KNURL_DEPTH, 0.2
+    # V section: apex d deep in local -Y, open at the surface (y = 0)
+    vee = CrossSection([np.array([(0, -d), (d + over, over), (-d - over, over)])])
+    n = 9
+    grooves = Manifold()
+    for ang in (45, -45):
+        for i in range(-n, n + 1):
+            grooves += (Manifold.extrude(vee, 30).translate((0, 0, -15))
+                        .rotate((0, ang, 0)).translate((i * KNURL_PITCH, 0, 0)))
+    band = Manifold.cube((KNURL_SPAN, 4, KNURL_BAND), True)
+    side = (grooves ^ band).translate((0, w / 2, h / 2))
+    return sum((side.rotate((0, 0, a)) for a in (90, 180, 270)), side)
+
+
+def finish_flat(cq_body, stl, imprint, knurl=False):
+    """Mesh a CadQuery flat, add the shapely imprint on both faces and the knurl, save it."""
     import numpy as np
     import trimesh
-    from PIL import Image, ImageDraw
-    from shapely.geometry import Polygon
-    from shapely.ops import unary_union
-    from skimage import measure
-    m = trimesh.load(stl)
-    tri = m.triangles[:, :, [0, 2]]                      # (x, z)
-    tri = tri[(tri[:, :, 1] >= zmin).any(axis=1)]
-    x0, z0 = tri[:, :, 0].min() - 1, zmin
-    w = int((tri[:, :, 0].max() + 1 - x0) * PX)
-    h = int((tri[:, :, 1].max() + 1 - z0) * PX)
-    img = Image.new('L', (w, h), 0)
-    d = ImageDraw.Draw(img)
-    for t in tri:
-        d.polygon([((x - x0) * PX, h - (z - z0) * PX) for x, z in t], fill=255)
-    a = np.array(img)
-    a[-1:, :] = 0                                         # cut flat at zmin
-    polys = []
-    for c in measure.find_contours(np.pad(a, 1), 127):
-        pts = [((col - 1) / PX + x0, (h - (row - 1)) / PX + z0) for row, col in c]
-        if len(pts) > 3:
-            polys.append(Polygon(pts).buffer(0))
-    outer = unary_union([p for p in polys if p.area > 0.5])
-    return outer.simplify(0.04)
+    from manifold3d import Manifold, Mesh
+    import build as B
+    cq.exporters.export(cq_body, str(stl), tolerance=0.02, angularTolerance=0.1)
+    t = trimesh.load(stl)
+    m = Manifold(Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32)))
+    h, e = tp.FLAT[2], tp.ENGRAVE
+    cut = B.extrude(imprint, e + 0.1)
+    m -= cut.translate((0, 0, h - e))
+    m -= cut.mirror((1, 0, 0)).translate((0, 0, -0.1))   # reads the right way round from below
+    if knurl:
+        m -= knurl_cutter()
+    B.to_trimesh(m).export(stl)
 
 
-def emblem_from_silhouette(poly, size, keep_extra=()):
-    """Centre poly and fit it in a size x size square; returns tak_pieces prims."""
-    from shapely import affinity
-    minx, miny, maxx, maxy = poly.bounds
-    k = size / max(maxx - minx, maxy - miny)
-    cx, cy = (minx + maxx) / 2, (miny + maxy) / 2
-    poly = affinity.scale(affinity.translate(poly, -cx, -cy), k, k, origin=(0, 0))
-    geoms = getattr(poly, 'geoms', [poly])
-    recess = [('poly', list(g.exterior.coords)[:-1]) for g in geoms]
-    keep = [('poly', list(i.coords)[:-1]) for g in geoms for i in g.interiors if i.length > 1.0]
-    keep += [('circ', (x - cx) * k, (y - cy) * k, r * k) for x, y, r in keep_extra]
-    return recess, keep
+def tray_check():
+    """Put a full set of each team in the player tray; report any overlap in mm3."""
+    import numpy as np
+    import trimesh
+    from manifold3d import Manifold, Mesh
+    import build as B
 
-
-EMBLEM_SIZE = 15.0   # on the 20 mm flat face
-
-
-def rob_meshy_flat():
-    sil = front_silhouette(PKG / 'models' / 'rob-pawn.stl', zmin=12.8)
-    # ROB's two big eyes stay raised inside the recessed head
-    eyes = [(-1.75, 23.3, 1.05), (1.75, 23.3, 1.05)]
-    return engraved_flat(emblem_from_silhouette(sil, EMBLEM_SIZE, eyes))
-
-
-def shamrock_meshy_flat():
-    sil = front_silhouette(PKG / 'models' / 'shamrock-pawn.stl', zmin=16.6)
-    return engraved_flat(emblem_from_silhouette(sil, EMBLEM_SIZE))
+    def man(name):
+        t = trimesh.load(PKG / "models" / f"{name}.stl")
+        return Manifold(Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32)))
+    tray = man("cassette")
+    wells = json.loads((B.REPORTS / "geometry.json").read_text())["cassette"]["wells"]
+    out = {}
+    for team in ("shamrock", "rob"):
+        flat, pawn = man(f"{team}-flat"), man(f"{team}-pawn")
+        clash, count, pawns = 0.0, 0, 0
+        for x, y, cw, cd in wells:
+            cx, cy = x + cw / 2, y + cd / 2
+            if cw > B.WELL and not pawns:
+                b = pawn.bounding_box()
+                p = pawn.translate((cx - (b[0] + b[3]) / 2, cy - (b[1] + b[4]) / 2, B.CAS_FLOOR - b[2] + 0.01))
+                clash += (p ^ tray).volume()
+                pawns = 1
+                continue
+            for i in range(B.STACK):
+                # worst case: pushed hard into one corner of the well (0.45 mm of the 0.5 mm play)
+                clash += (flat.translate((cx + 0.45, cy + 0.45, B.CAS_FLOOR + 0.01 + i * tp.FLAT[2])) ^ tray).volume()
+                count += 1
+        out[team] = {"flats": count, "pawns": pawns, "overlap_with_tray_mm3": round(clash, 4)}
+        assert clash < 1e-3 and count == B.FLATS_PER_PLAYER, out
+    return out
 
 # --------------------------------------------------------------------- export
 def check(name, obj, stl):
@@ -256,17 +317,19 @@ if __name__ == '__main__':
     out = PKG / "models"
     out.mkdir(exist_ok=True)
     # Main set: Austen's Meshy pawns (imported by meshy_import.py) and flats
-    # engraved with their silhouettes. The drawn "-simple" pawns and flats are
+    # with matching imprints; one team's flats also get the knurled edge. The drawn "-simple" pawns and flats are
     # support-free alternates.
-    parts = {"shamrock-flat": shamrock_meshy_flat(), "rob-flat": rob_meshy_flat(),
-             "shamrock-flat-simple": shamrock_flat(), "shamrock-pawn-simple": shamrock_capstone(),
+    finish_flat(engraved_flat(None), out / "shamrock-flat.stl", shamrock_imprint(), knurl=KNURLED == "shamrock")
+    finish_flat(engraved_flat(None), out / "rob-flat.stl", rob_imprint(), knurl=KNURLED == "rob")
+    parts = {"shamrock-flat-simple": shamrock_flat(), "shamrock-pawn-simple": shamrock_capstone(),
              "rob-flat-simple": rob_flat(), "rob-pawn-simple": rob_capstone()}
-    report = []
+    report = [check(n, None, out / f"{n}.stl") for n in ("shamrock-flat", "rob-flat")]
     for name, obj in parts.items():
         cq.exporters.export(obj, str(out / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         report.append(check(name, obj, out / f"{name}.stl"))
     for name in ("shamrock-pawn", "rob-pawn"):
         report.append(check(name + " (Meshy)", None, out / f"{name}.stl"))
+    report.append({"name": "full set in player tray", "knurled_team": KNURLED, **tray_check()})
     (PKG / "reports").mkdir(exist_ok=True)
     (PKG / "reports" / "pieces.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
