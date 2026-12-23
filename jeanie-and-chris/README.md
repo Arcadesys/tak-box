@@ -20,7 +20,7 @@ How to rebuild: download the two GLBs from Meshy, then run `source/meshy_import.
 
 ### Snap-fit box (PLA)
 
-The jigsaw v1 lid only slides on. This one clicks shut. The box is the same size, and the trays and board are unchanged. **The new lid and base only work as a pair:** the bumps would jam on a jigsaw v1 base, which has no grooves.
+The jigsaw v1 lid only slides on. This one clicks shut. The box is the same size, and the board is unchanged. **The new lid and base only work as a pair:** the bumps would jam on a jigsaw v1 base, which has no grooves.
 
 ![Cut through one snap](previews/08-snap-fit.png)
 
@@ -33,7 +33,25 @@ Things to check on the first print (digital checks only so far):
 
 - **ROB's arms and hands stick out forward**, so ROB needs supports when it prints upright. The shamrock leaves are a thin upright fan (about 2.2 mm thick) and print without supports.
 - **Necks are thickened.** As imported, the ROB neck was only 2.0 × 2.9 mm and the shamrock's leaf joint was 2.1 mm. `meshy_import.py` now merges a solid round core into each one (`NECK_CORES`). The ROB neck and the shamrock stem are now 4.8 mm across, and the ROB lower stem is 5.6 mm. The thinnest part of the ROB pawn is now 4.45 mm. On the shamrock, the only thinner part is the leaf blades themselves (about 2.2 mm).
-- Both Meshy pawns fit the tray's long well (27 × 21 mm, 26 mm deep). They are slimmer than the Cat/Witch pawns because the 25.4 mm height sets the scale.
+- Both Meshy pawns stand in the round seat in the piece holder (see below). They are slimmer than the Cat/Witch pawns because the 25.4 mm height sets the scale.
+
+---
+
+## Piece holder (player tray)
+
+One per player: 21 flats in seven stacks of 3, plus the pawn. Print `PRINT/02-cassettes-x2.3mf` (two identical holders, open side up, no supports).
+
+![Piece holder](previews/03-player-tray.png)
+
+**Changed from jigsaw v1:** the pawn well now has a round seat, 13.2 mm across and 3 mm deep, with a sloped edge to guide the pawn in. The Shamrock and ROB pawns are much slimmer than the Cat and Witch pawns, so in the plain 27 × 21 mm well they could fall over. In the closed box the board sits 0.6 mm above the pawn, so the pawn can't lift out of the 3 mm seat.
+
+![Pawn seat](previews/10-pawn-seat.png)
+
+This holder is for the slim pawns only. The Cat and Witch pawns (19.4 mm) and the flat capstones need the jigsaw v1 tray. The outside size is the same, so it still fits both the plain and the snap-fit box.
+
+`source/check_holder.py` tests it against the real meshes: all 21 flats of each team (including the knurled ROB flats), each pawn turned to 24 angles, and two holders inside the closed snap-fit box. No overlaps. Results are in `reports/piece-holder.json`. Digital checks only: not sliced, not printed.
+
+**First print:** one holder. Check that the pawn drops in and lifts out easily, and that you can pinch the flats out. If the seat is tight or loose, change `SEAT_D` in `source/build.py`.
 
 ---
 
@@ -53,10 +71,10 @@ A much simpler Tak set. There are no hinges, hooks or sliding covers.
 |---|---|---|
 | Assembled board | 190 × 190 × 5 (5.2 at the grid ridges) | 5 × 5 field, 36 mm cells, 180 mm field (same as V16 to V26) |
 | One quarter | 105.5 × 95 × 5 | includes the 10.5 mm knob |
-| Player tray | 105.9 × 47.5 × 27.6 | 8 wells: 7 square (21 mm), 1 long (27 × 21 mm) |
+| Player tray | 105.9 × 47.5 × 27.6 | 8 wells: 7 square (21 mm), 1 long (27 × 21 mm, with the round pawn seat) |
 | Closed box | 111.3 × 100.8 × 53 | base 21.6 tall, lid 41.4 tall, 10 mm overlap |
 
-Pieces used for every fit check: the original **20 × 20 × 8 mm flats**, the **Cat and Witch pawn capstones** (round, 19.4 mm across, 25.4 mm tall, from `pieces/*-capstone.stl`) and the flat capstone envelope of **26 × 20 × 8 mm** (weighted v2). The tray is deep enough for the pawn to stand upright, with 0.6 mm to spare.
+Pieces used for the original jigsaw v1 fit checks: the original **20 × 20 × 8 mm flats**, the **Cat and Witch pawn capstones** (round, 19.4 mm across, 25.4 mm tall, from `pieces/*-capstone.stl`) and the flat capstone envelope of **26 × 20 × 8 mm** (weighted v2). The tray is deep enough for the pawn to stand upright, with 0.6 mm to spare.
 
 ## How the parts work
 
@@ -64,9 +82,7 @@ Pieces used for every fit check: the original **20 × 20 × 8 mm flats**, the **
 
 ![The four quarters](previews/02-board-quarters.png)
 
-**Player trays.** Each tray has 8 wells. The long well (26 mm deep) takes either a pawn capstone standing upright, or a flat capstone with 2 flats on top. The other 7 wells take 3 flats each, which is exactly 21 flats with a pawn, or room for 23 with a flat capstone. A 12 mm finger channel runs across each column of wells. It cuts through both long walls and the middle divider and goes down to 2 mm above the floor. That lets you pinch a flat from either side, and the flats (20 mm) can't fall out through it. You can also tip the tray over to pour the pieces out.
-
-![Player tray](previews/03-player-tray.png)
+**Player trays.** Each tray has 8 wells. One long well has the round pawn seat. The other 7 wells take 3 flats each, which is exactly 21 flats. A 12 mm finger channel runs across each column of wells. It cuts through both long walls and the middle divider and goes down to 2 mm above the floor. That lets you pinch a flat from either side, and the flats (20 mm) can't fall out through it. You can also tip the tray over to pour the pieces out.
 
 **Box.** The trays stand 8 mm above the base rim, so they're easy to grab. The four quarters stack on top of the trays and act as the trays' lid. The box lid slides over a stepped lip on the base with 0.2 mm clearance on each side, and 4 snaps hold it shut. Small ribs inside the lid keep the board stack centred.
 
@@ -91,7 +107,7 @@ Plates 2 and 3 are single-colour geometry: open them, pick your PLA profile and 
 - In the CANVAS board plate, all 8 parts read back with matching meshes and the right filament slot (body 1, grid 2). The prime tower is clear of the quarters.
 - The four rotated quarters overlap by 0 mm² and tile the 190 mm square. The only open area is the 17.5 mm² of socket clearance.
 - The trays fit inside the box with 0.3 mm on each side and a 0.4 mm gap between them. The quarter stack fits with 0.5 mm on each side. The stack height is 48.4 mm against 49 mm of inside height.
-- Each tray holds 21 flats plus a pawn capstone standing upright (0.6 mm headroom), or 23 flats plus a flat capstone. Each player needs 21 flats and 1 capstone.
+- Each tray holds 21 flats plus the pawn standing upright (0.6 mm headroom). Each player needs 21 flats and 1 pawn.
 
 Nothing here has been printed yet. Knob fit, lid friction and tray handling all still need a physical check.
 
