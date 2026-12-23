@@ -69,35 +69,8 @@
       "box-lid-upside-down"
     ],
     "footprint": [
-      237.6,
+      216.0,
       111.3
-    ]
-  },
-  {
-    "file": "PRINT/06-clasps.3mf",
-    "objects": [
-      "clip-1",
-      "clip-2",
-      "hinge-pin-1",
-      "hinge-pin-2",
-      "hinge-pin-3"
-    ],
-    "footprint": [
-      124.9,
-      25.3
-    ]
-  },
-  {
-    "file": "PRINT/00-clasp-trial.3mf",
-    "objects": [
-      "trial-base",
-      "trial-lid-upside-down",
-      "clip",
-      "hinge-pin"
-    ],
-    "footprint": [
-      111.3,
-      70.0
     ]
   }
 ]

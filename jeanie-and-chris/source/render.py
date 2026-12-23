@@ -178,21 +178,6 @@ def main():
               "New: a round seat for the pawn", "Left: empty seat. Middle: shamrock. Right: ROB. (Cut-away corner.)")
         (R / "_corner.stl").unlink()
 
-        def clasp_items(dz=0, deg=0, dx=0):
-            """Clip and pin, front and back, on a lid lifted by dz, swung open by deg."""
-            import clasps
-            out = []
-            for m in (T(dx + o[0] / 2, 0, dz), T(dx + o[0] / 2, o[1], dz, 180)):
-                M = np.array(m).reshape(4, 4)
-                u, zp = clasps.PIVOT
-                a = np.radians(-deg)
-                R3 = np.eye(4)
-                R3[1:3, 1:3] = [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]
-                to, back = np.eye(4), np.eye(4)
-                to[:3, 3], back[:3, 3] = (0, u, -zp), (0, -u, zp)
-                out += [stl("clasp-clip", BAR, (M @ back @ R3 @ to).flatten().tolist()), stl("clasp-pin", BAR, m)]
-            return out
-
         # 4 packing order, exploded
         S = B.BOX_WALL + B.SLIDE
         items = [stl("box-base", NAVY, T(0, 0, 0))]
@@ -205,22 +190,28 @@ def main():
             items += quarter(BOARD, T(S + 0.2 - qx0, S + 0.2, z + i * (B.BOARD_T + 6)))
         z += 4 * (B.BOARD_T + 6) + 22
         items.append(stl("box-lid", GOLD, T(0, 0, z)))
-        items += clasp_items(z + REP["box"]["lid_height"] - o[2], 0)
         shoot(page, "04-packing-order", dict(size, width=1400, height=1800, items=items, view=[-0.6, -1.0, 0.45], fov=26),
               "How it packs", "Base, 2 trays, 4 quarters, lid.")
 
-        # 5 closed box, 9 how the clasp works
+        # 5 closed box, 9 the band
         OX, OY, OZ = o
         lid_z = OZ - REP["box"]["lid_height"]
 
-        def box_items(dx=0, deg=0, lift=0):
-            return [stl("box-base", NAVY, T(dx, 0, 0)), stl("box-lid", GOLD, T(dx, 0, lid_z + lift))] + clasp_items(lift, deg, dx)
-        wl = REP["box"]["with_clasps"]
+        def box_items(dx=0, band=True):
+            out = [stl("box-base", NAVY, T(dx, 0, 0)), stl("box-lid", GOLD, T(dx, 0, lid_z))]
+            if band:                                  # a bought band, drawn as four flat straps
+                w, t = B.BAND_W, 1.2
+                x = dx + (OX - w) / 2
+                for dims, at in (([w, OY + 2 * t, t], (x, -t, OZ)), ([w, OY + 2 * t, t], (x, -t, -t)),
+                                 ([w, t, OZ], (x, -t, 0)), ([w, t, OZ], (x, OY, 0))):
+                    out.append(dict(box=dims, color=BAR, matrix=T(*at)))
+            return out
+        wl = REP["box"]["with_guides"]
         shoot(page, "05-box-closed", dict(size, width=1400, height=1100, items=box_items(), view=[0.6, -1.0, 0.7], fov=24),
-              "Closed box", f"{wl[0]:.0f} × {wl[1]:.0f} × {wl[2]:.0f} mm. A flip-down clasp on the front and the back.")
-        shoot(page, "09-clasp", dict(size, width=2600, height=1500, items=box_items() + box_items(165, 60, 30),
-                                     view=[0.45, -1.0, 0.3], fov=22),
-              "Left: shut.  Right: open", "Pull each lip out, swing the clasp up, then lift the lid.", crop=True)
+              "Closed box with its band", f"{wl[0]:.0f} × {wl[1]:.0f} × {wl[2]:.0f} mm. A 25 mm elastic band holds it shut.")
+        shoot(page, "09-band", dict(size, width=2600, height=1500, items=box_items() + box_items(165, False),
+                                    view=[0.45, -1.0, 0.6], fov=22),
+              "Left: band on.  Right: band off", "Two low guides on the front and back keep the band centred.", crop=True)
         # 6 the two teams up close
         items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
                  stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]

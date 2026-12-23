@@ -35,20 +35,18 @@ Digital checks: every flat and pawn is a watertight solid. A full set of each te
 
 How to rebuild: download the two GLBs from Meshy, then run `source/meshy_import.py ROB.glb SHAMROCK.glb`, then `source/pieces.py`, then `source/piece_plates.py`, then `source/render.py`. The import turns each model Z-up, scales it to the 25.4 mm pawn height, reduces it to 200k faces, repairs it to one watertight solid and thickens the neck.
 
-### Pencil-box clasps (PLA)
+### Bento-style band
 
-Austen found the snap-fit lid too weak for a bag, then asked for a snap like the one on a pencil box. The lid now has a flip-down clasp on the front and another on the back.
+Austen chose an elastic band around the box, like a bento box, instead of a printed closure. The snaps, sliding bars and clasps are gone. The lid simply slides on.
 
-![Shut and open](previews/09-clasp.png)
+![Band on and off](previews/09-band.png)
 
-- **How it works:** each clip hangs from a hinge pin on the lid. Push it down and its hook clicks under a ledge on the base. The hook face is an arc about the hinge, so pulling on the lid does not swing the clip open.
-- **To open:** put a finger under the lip, pull out, swing the clip up, then lift the lid. Do the same at the back.
-- **In a bag:** cheeks on the base stand on both sides of each hook, so side knocks can't reach it. The finger lip sticks out 2.8 mm past the cheeks, so a hard snag on the lip could still pull a clip open.
-- **Size:** the clasps make the box 21 mm deeper: 111 × 122 × 53 mm. The inside, trays and board are unchanged.
-- **Compatibility:** print a new base, a new lid, two clips and two pins. Earlier lids and bases do not fit.
-- **PLA estimate** (`strength()` in `source/clasps.py`, a beam calculation): the hook flexes 0.3 mm to click, a strain of 0.2%. Each clip should take about 21 to 29 N (2 to 3 kg) to click shut. Together the two clips reach 40 MPa at about 195 N (20 kg) of steady pull on the lid. The base and contents weigh about half a kilo. This covers the clips only, not the ears, ledge or an impact.
-- **Assembly:** hold the clip between the lid's ears and push the pin in, narrow end first. The last 4 mm is wider, so it wedges in the ear. If it ever works loose, add a drop of glue in the ear only.
-- **Test first:** print `PRINT/00-clasp-trial.3mf` (about 21 g): the front strip of the base and lid, one clip and one pin. **Turn on a brim**, because these parts are small. For a firmer or softer click, change `BUMP` in `source/clasps.py`.
+- **Band to use:** elastic, 25 mm (1 inch) wide, as a closed loop. The path around the box, front to back, is 308 mm. A loop of about 250 mm unstretched (125 mm lying flat) stretches by about a quarter. Loops from 220 to 270 mm should also work: shorter is tighter.
+- **To make one:** cut 270 mm of 25 mm elastic, overlap the ends by 20 mm and sew them.
+- **Guides:** two strips on the front and two on the back, 1.6 mm high and 28 mm apart, stop the band sliding sideways off the box. They line up across the lid and base.
+- **Size:** 111 × 104 × 53 mm without the band. The inside, trays and board are unchanged.
+- **Compatibility:** a band also works on an earlier jigsaw v1 or snap-fit box. Those have no guides, so the band can wander.
+- **Not tested:** the grip depends on the elastic. Put the band on the packed box, hold it by the lid and shake it gently before trusting it in a bag.
 
 Things to check on the first print (digital checks only so far):
 
@@ -68,7 +66,7 @@ One per player: 21 flats in seven stacks of 3, plus the pawn. Print `PRINT/02-ca
 
 ![Pawn seat](previews/10-pawn-seat.png)
 
-This holder is for the slim pawns only. The Cat and Witch pawns (19.4 mm) and the flat capstones need the jigsaw v1 tray. The outside size is the same, so it still fits both the plain and the clasp box.
+This holder is for the slim pawns only. The Cat and Witch pawns (19.4 mm) and the flat capstones need the jigsaw v1 tray. The outside size is the same, so it still fits this box and the plain jigsaw v1 box.
 
 `source/check_holder.py` tests it against the real meshes: all 21 flats of each team (including the knurled ROB flats), each pawn turned to 24 angles, and two holders inside the closed box. No overlaps. Results are in `reports/piece-holder.json`. Digital checks only: not sliced, not printed.
 
@@ -82,7 +80,7 @@ A much simpler Tak set. There are no hinges, hooks or sliding covers.
 
 - **Board:** four identical quarters that press together like a jigsaw. Print the same part four times.
 - **Player trays:** one per player. Each holds 21 flats in stacks of 3 and one capstone. During play, each player keeps their own tray beside the board, so nobody sorts through loose pieces.
-- **Box:** a base and a slip-over lid, held shut by two flip-down clasps. The trays go in first, then the four quarters stack on top of them.
+- **Box:** a base and a slip-over lid, held shut by an elastic band. The trays go in first, then the four quarters stack on top of them.
 
 ![Ready to play](previews/01-ready-to-play.png)
 
@@ -93,7 +91,7 @@ A much simpler Tak set. There are no hinges, hooks or sliding covers.
 | Assembled board | 190 × 190 × 5 (5.2 at the grid ridges) | 5 × 5 field, 36 mm cells, 180 mm field (same as V16 to V26) |
 | One quarter | 105.5 × 95 × 5 | includes the 10.5 mm knob |
 | Player tray | 105.9 × 47.5 × 27.6 | 8 wells: 7 square (21 mm), 1 long (27 × 21 mm, with the round pawn seat) |
-| Closed box | 111.3 × 100.8 × 53 | without the clasps; 111.3 × 121.6 × 53 with them |
+| Closed box | 111.3 × 100.8 × 53 | without the band guides; 111.3 × 104 × 53 with them |
 
 Pieces used for the original jigsaw v1 fit checks: the original **20 × 20 × 8 mm flats**, the **Cat and Witch pawn capstones** (round, 19.4 mm across, 25.4 mm tall, from `pieces/*-capstone.stl`) and the flat capstone envelope of **26 × 20 × 8 mm** (weighted v2). The tray is deep enough for the pawn to stand upright, with 0.6 mm to spare.
 
@@ -105,28 +103,27 @@ Pieces used for the original jigsaw v1 fit checks: the original **20 × 20 × 8 
 
 **Player trays.** Each tray has 8 wells. One long well has the round pawn seat. The other 7 wells take 3 flats each, which is exactly 21 flats. A 12 mm finger channel runs across each column of wells. It cuts through both long walls and the middle divider and goes down to 2 mm above the floor. That lets you pinch a flat from either side, and the flats (20 mm) can't fall out through it. You can also tip the tray over to pour the pieces out.
 
-**Box.** The trays stand 8 mm above the base rim, so they're easy to grab. The four quarters stack on top of the trays and act as the trays' lid. The box lid slides over a stepped lip on the base with 0.2 mm clearance on each side, and two flip-down clasps hold it shut. Small ribs inside the lid keep the board stack centred.
+**Box.** The trays stand 8 mm above the base rim, so they're easy to grab. The four quarters stack on top of the trays and act as the trays' lid. The box lid slides over a stepped lip on the base with 0.2 mm clearance on each side, and an elastic band holds it shut. Small ribs inside the lid keep the board stack centred.
 
 ![How it packs](previews/04-packing-order.png)
 
 ## Print
 
-The board and box plates, plus the clasp trial above, are for the Elegoo Centauri Carbon 2 (256 mm bed). 
+There are three board and box plates for the Elegoo Centauri Carbon 2 (256 mm bed). 
 
 1. `PRINT/01-board-quarters-x4-CANVAS.3mf`: four quarters for the **CANVAS multi-filament system**. Each quarter is one object with two parts: the body on **slot 1 (black)** and the grid on **slot 2 (white)**. The project carries the V26 board print settings: Centauri Carbon 2, 0.4 mm nozzle, **0.10 mm layers**, prime tower in the back-right corner. Colour changes happen only in the top 0.8 mm (eight layers). To print the two-quarter trial, delete two quarters before slicing.
 2. `PRINT/02-cassettes-x2.3mf`: two trays, open side up.
 3. `PRINT/03-box-base-and-lid.3mf`: base open side up, lid upside down, no supports.
-4. `PRINT/06-clasps.3mf`: two clips standing on their sides, and three hinge pins (one spare). Turn on a brim. Any PLA colour; a bright one is easier to see.
 
-Plates 02, 03 and 06 are single-colour geometry: open them, pick your PLA profile and slice. None of the plates has been opened in ElegooSlicer yet.
+Plates 02 and 03 are single-colour geometry: open them, pick your PLA profile and slice. None of the plates has been opened in ElegooSlicer yet.
 
 ## Checks run (digital only)
 
 `python jeanie-and-chris/source/build.py`, then `plates.py`, then `render.py`. Python 3.13 with manifold3d, shapely and trimesh. Previews are rendered from the exported STLs with three.js in headless Chromium.
 
-- Clasps: nothing overlaps when shut. With the clips shut, the hooks block the lid within 0.5 mm of lift. The clips swing 90° without touching the lid, and touch the base only at the click. With them open, the lid lifts off along its whole path with no overlap.
-- The trial, box and clasp plates slice in PrusaSlicer with generic PLA settings and no supports: about 21 g, 86 g and 7 g. PrusaSlicer suggests a brim for the small parts and notes the 25 mm bridge under each base ledge. They have not been opened in ElegooSlicer.
-- All nine meshes are watertight single solids. Each 3MF loads back with every named object present.
+- The lid and base overlap by 0 mm³ when shut and all the way through lifting off.
+- The box plate slices in PrusaSlicer with generic PLA settings and no supports, at about 82 g. It has not been opened in ElegooSlicer.
+- All five meshes are watertight single solids. Each 3MF loads back with every named object present.
 - In the CANVAS board plate, all 8 parts read back with matching meshes and the right filament slot (body 1, grid 2). The prime tower is clear of the quarters.
 - The four rotated quarters overlap by 0 mm² and tile the 190 mm square. The only open area is the 17.5 mm² of socket clearance.
 - The trays fit inside the box with 0.3 mm on each side and a 0.4 mm gap between them. The quarter stack fits with 0.5 mm on each side. The stack height is 48.4 mm against 49 mm of inside height.
