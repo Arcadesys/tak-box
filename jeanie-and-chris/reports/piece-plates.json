@@ -1,0 +1,22 @@
+[
+  {
+    "file": "PRINT/04-shamrock-pieces.3mf",
+    "objects": 22,
+    "footprint_mm": [
+      124.0,
+      124.0
+    ],
+    "min_gap_mm": 6.0,
+    "mesh_readback": true
+  },
+  {
+    "file": "PRINT/05-rob-pieces.3mf",
+    "objects": 22,
+    "footprint_mm": [
+      124.0,
+      124.0
+    ],
+    "min_gap_mm": 6.0,
+    "mesh_readback": true
+  }
+]

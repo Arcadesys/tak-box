@@ -1,7 +1,8 @@
 """Render previews from the exported STLs with three.js in headless Chromium.
 
 Needs: npm three (symlinked at source/render/three) and Python playwright.
-    python jeanie-and-chris/source/render.py
+    python jeanie-and-chris/source/render.py            # all previews
+    python jeanie-and-chris/source/render.py 06 08      # only these previews
 """
 from __future__ import annotations
 
@@ -94,7 +95,12 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
     return items
 
 
+ONLY = tuple(sys.argv[1:])
+
+
 def shoot(page, name, spec, title, sub):
+    if ONLY and not name.startswith(ONLY):
+        return
     (R / "scene.json").write_text(json.dumps(spec))
     page.goto("http://127.0.0.1:8765/index.html")
     page.wait_for_function("window.DONE === true", timeout=60000)
@@ -116,7 +122,8 @@ def shoot(page, name, spec, title, sub):
 def main():
     PV.mkdir(exist_ok=True)
     for old in PV.glob("*.png"):
-        old.unlink()
+        if not ONLY or old.name.startswith(ONLY):
+            old.unlink()
     models = R / "models"
     if models.exists() or models.is_symlink():
         models.unlink() if models.is_symlink() else shutil.rmtree(models)
@@ -190,10 +197,24 @@ def main():
         items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
                  stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]
         shoot(page, "06-pieces", dict(size, width=1600, height=1300, items=items, view=[0.0, -1.0, 0.75], fov=22),
-              "Shamrock team and ROB team", "Pawns from Meshy. Flats engraved with their outlines, both faces.")
+              "Shamrock team and ROB team", "ROB flats have a knurled edge. Shamrock flats are smooth.")
         items = [stl("shamrock-pawn", GREEN, T(-12, 0, 0)), stl("rob-pawn", SILVER, T(12, 0, 0))]
         shoot(page, "07-pawns-front", dict(size, width=1600, height=1300, items=items, view=[0.0, -1.0, 0.18], fov=20),
               "The two pawns, front view", "Meshy models, 25.4 mm tall, necks thickened to 4.8 mm.")
+        # 8 the two flats: imprint and edge
+        items = [stl("shamrock-flat", GREEN, T(-13, 0, 0)), stl("rob-flat", SILVER, T(13, 0, 0))]
+        shoot(page, "08-flats", dict(size, width=1600, height=1000, items=items, view=[0.0, -1.0, 1.0], fov=20, zoom=0.65),
+              "Tell them apart by touch", "Shamrock: smooth edge. ROB: knurled edge. Imprint on both faces.")
+        # 9 from above, with the recess shaded dark so the shapes are easy to see
+        if not ONLY or "09-flats-top".startswith(ONLY):
+            import pieces as PC
+            for team, shape, x in (("shamrock", PC.shamrock_imprint(), -13), ("rob", PC.rob_imprint(), 13)):
+                B.to_trimesh(B.extrude(shape, 0.05)).export(R / f"_{team}.stl")
+                items.append(dict(stl=f"_{team}.stl", color="#101010", matrix=T(x, 0, 7.4)))
+            shoot(page, "09-flats-top", dict(size, width=1600, height=1000, items=items, view=[0.0, -0.02, 1.0], fov=20, zoom=0.65),
+                  "The two imprints, from above", "Recess shaded dark in this picture only. It prints in one colour.")
+            for team in ("shamrock", "rob"):
+                (R / f"_{team}.stl").unlink()
         br.close()
     srv.shutdown()
     models.unlink()

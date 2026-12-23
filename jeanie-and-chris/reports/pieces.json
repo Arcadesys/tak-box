@@ -1,9 +1,9 @@
 [
  {
   "name": "shamrock-flat",
-  "brep_valid": true,
+  "brep_valid": null,
   "watertight": true,
-  "volume_mm3": 2954.5,
+  "volume_mm3": 3012.0,
   "size_mm": [
    20.0,
    20.0,
@@ -13,9 +13,9 @@
  },
  {
   "name": "rob-flat",
-  "brep_valid": true,
+  "brep_valid": null,
   "watertight": true,
-  "volume_mm3": 3000.1,
+  "volume_mm3": 2915.2,
   "size_mm": [
    20.0,
    20.0,
@@ -94,5 +94,19 @@
    25.4
   ],
   "max_radius_mm": 8.88
+ },
+ {
+  "name": "full set in player tray",
+  "knurled_team": "rob",
+  "shamrock": {
+   "flats": 21,
+   "pawns": 1,
+   "overlap_with_tray_mm3": 0.0
+  },
+  "rob": {
+   "flats": 21,
+   "pawns": 1,
+   "overlap_with_tray_mm3": 0.0
+  }
  }
 ]
