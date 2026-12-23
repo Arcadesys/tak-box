@@ -48,7 +48,7 @@
     "size": [
       105.9,
       47.5,
-      27.6
+      29.2
     ],
     "wells": [
       [
@@ -106,7 +106,7 @@
     "capstone_capacity": 1,
     "pawn_seat": {
       "diameter": 13.2,
-      "depth": 3.0,
+      "depth": 6.0,
       "centre": [
         16.68,
         12.33
@@ -120,8 +120,8 @@
     "pawn_capstone": {
       "diameter": 19.4,
       "height": 25.4,
-      "well_depth": 26.0,
-      "headroom": 0.6,
+      "well_depth": 27.6,
+      "headroom": 2.2,
       "fits_square_well": true,
       "fits_long_well": true,
       "flats_left_with_pawn": 21
@@ -132,15 +132,15 @@
     "inner": [
       106.5,
       96.0,
-      49.0
+      54.6
     ],
     "closed_outer": [
       111.3,
       100.8,
-      53.0
+      58.6
     ],
-    "base_height": 21.6,
-    "lid_height": 41.4,
+    "base_height": 23.2,
+    "lid_height": 45.4,
     "cassettes_stand_above_rim": 8.0,
     "lid_overlap": 10.0,
     "lid_fit_per_side": 0.2,
@@ -151,14 +151,14 @@
     "with_guides": [
       111.3,
       104.0,
-      53.0
+      58.6
     ],
     "lid_lift_overlap_mm3": 0.0,
     "band": {
       "width": 25.0,
-      "path_around_box": 307.6,
-      "relaxed_loop": 246,
-      "relaxed_flat_length": 123
+      "path_around_box": 318.8,
+      "relaxed_loop": 255,
+      "relaxed_flat_length": 128
     }
   },
   "meshes": {
@@ -196,7 +196,7 @@
     },
     "cassette": {
       "watertight": true,
-      "volume_cm3": 35.51,
+      "volume_cm3": 38.39,
       "bounds": [
         [
           0.0,
@@ -206,13 +206,13 @@
         [
           105.9,
           47.5,
-          27.6
+          29.2
         ]
       ]
     },
     "box-base": {
       "watertight": true,
-      "volume_cm3": 36.95,
+      "volume_cm3": 38.55,
       "bounds": [
         [
           0.0,
@@ -222,13 +222,13 @@
         [
           111.3,
           102.4,
-          21.6
+          23.2
         ]
       ]
     },
     "box-lid": {
       "watertight": true,
-      "volume_cm3": 42.0,
+      "volume_cm3": 44.09,
       "bounds": [
         [
           0.0,
@@ -238,7 +238,7 @@
         [
           111.3,
           102.4,
-          41.4
+          45.4
         ]
       ]
     }

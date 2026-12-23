@@ -1,0 +1,63 @@
+{
+  "units": "mm",
+  "pads": {
+    "board_quarter": 1.0,
+    "flat": 1.0,
+    "note": "from a matching eBay listing (0.04 inch), not measured"
+  },
+  "closed_outer": {
+    "body": [
+      111.3,
+      100.8,
+      61.7
+    ],
+    "depth_with_hinge_and_latch": 116.3
+  },
+  "as_printed": [
+    111.3,
+    250.5,
+    61.7
+  ],
+  "board_space": 25.3,
+  "latch": {
+    "arm_strain_pct": 0.81,
+    "side_force_per_arm_N": 5.0,
+    "note": "hand calculation, E = 2800 MPa; not a strength test"
+  },
+  "checks_mm3": {
+    "shut_overlap": 0.0,
+    "trays_in_shut_case": 0.0,
+    "boards_in_shut_case": 0.0,
+    "opening_swing_worst": 0.0,
+    "latch_swing_overlap_by_degree": {
+      "0": 0.0,
+      "1": 1.244,
+      "2": 3.472,
+      "3": 4.097,
+      "4": 2.819,
+      "5": 0.576,
+      "6": 0.0,
+      "8": 0.0,
+      "10": 0.0,
+      "12": 0.0,
+      "15": 0.0,
+      "20": 0.0,
+      "30": 0.0,
+      "45": 0.0,
+      "60": 0.0,
+      "75": 0.0,
+      "90": 0.0
+    },
+    "latch_rubs_only_at_snap": true,
+    "hook_blocks_lid_at_1_degree": 68.4974,
+    "lips_block_boards_dropping_1mm": 37.765,
+    "lips_still_hold_when_boards_shift_sideways": 106.1077,
+    "most_a_pawn_can_rise": 5.9,
+    "separate_moving_parts_as_printed": 3,
+    "each_part_sits_on_the_bed_z": [
+      0.0,
+      0.0,
+      -0.0
+    ]
+  }
+}

@@ -40,13 +40,13 @@ def main():
         worst, n = 0.0, 0
         for x, y, w, d in wells[1:]:
             for k in range(B.STACK):
-                f = centred(flat, x + w / 2, y + d / 2, B.CAS_FLOOR + 0.001 + k * B.FLAT[2])
+                f = centred(flat, x + w / 2, y + d / 2, B.CAS_FLOOR + 0.001 + B.PAD_FLAT + k * (B.FLAT[2] + B.PAD_FLAT))
                 worst, n = max(worst, (f ^ tray).volume()), n + 1
         # the pawn's axis is the model origin; ROB's hands make its bounding box off-centre
         cx, cy = rep["cassette"]["pawn_seat"]["centre"]
         p = pawns[team] = pawn.translate((cx, cy, B.CAS_FLOOR + 0.001 - pawn.bounding_box()[2]))
         turn = max((pawn.rotate((0, 0, a)).translate((cx, cy, B.CAS_FLOOR + 0.001)) ^ tray).volume() for a in range(0, 360, 15))
-        lift = B.HEADROOM                         # the most the pawn can rise under the board stack
+        lift = B.HEADROOM + 0.3                         # the most the pawn can rise under the board stack
         # sideways push at that height: the seat must still block it
         held = min((p.translate((2 * np.cos(a), 2 * np.sin(a), lift)) ^ tray).volume() for a in np.linspace(0, 2 * np.pi, 12, False))
         out[team] = dict(flats=n, flat_overlap_mm3=round(worst, 4), pawn_overlap_any_turn_mm3=round(turn, 4),

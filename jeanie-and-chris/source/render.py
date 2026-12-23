@@ -76,7 +76,7 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
         z = B.CAS_FLOOR
         if cw > B.WELL and pawn and not cap_done:
             cap_done = True
-            items.append(pawn_item(pawn, cap, ox + x + cw / 2, oy + y + cd / 2, oz + z))
+            items.append(pawn_item(pawn, cap, ox + x + cw / 2, oy + y + cd / 2, oz + z + B.PAD_FLAT))
             continue
         if cw > B.WELL and not cap_done:
             cap_done = True
@@ -86,6 +86,7 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
         else:
             n = min(3, left)
         for _ in range(n):
+            z += B.PAD_FLAT
             if pawn:                             # the real engraved flats of the same team
                 items.append(pawn_item(pawn.replace("-pawn", "-flat"), team, ox + x + cw / 2, oy + y + cd / 2, oz + z))
                 z += B.FLAT[2]
@@ -97,6 +98,49 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
 
 
 ONLY = tuple(sys.argv[1:])
+
+
+# ---------------------------------------------------------------- hinged case
+def about_x(deg, y, z):
+    c, s = np.cos(np.radians(deg)), np.sin(np.radians(deg))
+    M = np.eye(4)
+    M[1:3, 1:3] = [[c, -s], [s, c]]
+    M[1:3, 3] = [y - c * y + s * z, z - s * y - c * z]
+    return M
+
+
+def moved(items, M):
+    return [dict(it, matrix=(M @ np.array(it["matrix"]).reshape(4, 4)).flatten().tolist()) for it in items]
+
+
+def case_items(lid=180, latch=90, trays=True, slide=0.0, boards=True, lift=0.0):
+    """The hinged case at any opening angle. slide: how far the board stack is pulled out of its half."""
+    import case as C
+    g = C.layout()
+    I = T()
+    swing = about_x(-lid, *g["axis"])
+    out = [stl("case-tray-half", NAVY, I)]
+    out += moved([stl("case-board-half", GOLD, I)], swing)
+    out += moved([stl("case-latch", BAR, I)], swing @ about_x(-latch, *g["latch_axis"]))
+    s, (L, W, H) = B.BOX_WALL + B.SLIDE, g["tray"]
+    if trays:
+        for i, (col, pawn, tc) in enumerate(((GREEN, "shamrock-pawn", GREY), (SILVER, "rob-pawn", "#4a4a4a"))):
+            y, z = s + i * (W + B.CAS_GAP), B.BOX_FLOOR + lift
+            out += [stl("cassette", tc, T(s, y, z))] + tray_pieces(s, y, z, col, col, pawn=pawn)
+    if boards:
+        t = B.BOARD_T + B.RIDGE_H + B.PAD_BOARD
+        z = g["lid_rim"] + C.LIP_FLAT + C.LIP_IN - (B.SLIDE + 0.2) + 0.05
+        q = []
+        for i in range(4):                       # grid side towards the trays, so it faces up when the case is open
+            flip = np.diag([-1.0, 1.0, -1.0, 1.0])
+            flip[:3, 3] = [B.BOX_WALL + s + 0.2 + B.Q - B.BOX_WALL, s + 0.2, z + i * t + B.BOARD_T + B.RIDGE_H]
+            q += moved(quarter(BOARD, T()), T4(0, -slide, 0) @ flip)
+        out += moved(q, swing)
+    return out
+
+
+def T4(x, y, z):
+    return np.array(T(x, y, z)).reshape(4, 4)
 
 
 def shoot(page, name, spec, title, sub, crop=False):
@@ -212,6 +256,29 @@ def main():
         shoot(page, "09-band", dict(size, width=2600, height=1500, items=box_items() + box_items(165, False),
                                     view=[0.45, -1.0, 0.6], fov=22),
               "Left: band on.  Right: band off", "Two low guides on the front and back keep the band centred.", crop=True)
+        # 11 to 14 the hinged case
+        fit = json.loads((B.REPORTS / "hinged-case.json").read_text())
+        shoot(page, "11-case-open", dict(size, width=1800, height=1300, items=case_items(), view=[-0.75, -0.35, 1.0], fov=24, zoom=0.8),
+              "Hinged case, open and packed", "Trays in one half. The 4 board pieces in the other.")
+        steps = [("1. Drop in both trays", case_items(boards=False, lift=38)),
+                 ("2. Slide in the board pieces", case_items(slide=62)),
+                 ("3. Swing the board half over", case_items(lid=80)),
+                 ("4. Fold the latch down, click", case_items(lid=0, latch=0))]
+        if not ONLY or "12-case-packing".startswith(ONLY):
+            cells = []
+            for i, (label, items) in enumerate(steps):
+                shoot(page, "12-case-packing", dict(size, width=1300, height=1000, items=items, view=[-0.75, -0.45 if i < 3 else -1.0, 0.85], fov=24, zoom=(0.8, 0.8, 1.0, 1.0)[i]), label, "")
+                cells.append(Image.open(PV / "12-case-packing.png").convert("RGB"))
+            w, h = cells[0].size
+            sheet = Image.new("RGB", (2 * w, 2 * h), "white")
+            for i, c in enumerate(cells):
+                sheet.paste(c, ((i % 2) * w, (i // 2) * h))
+            sheet.save(PV / "12-case-packing.png")
+        b = fit["closed_outer"]
+        shoot(page, "13-case-shut", dict(size, width=1500, height=1150, items=case_items(lid=0, latch=0), view=[0.55, -1.0, 0.65], fov=24, zoom=0.9),
+              "Hinged case, shut", f"{b['body'][0]:.0f} × {b['depth_with_hinge_and_latch']:.0f} × {b['body'][2]:.0f} mm, with the hinge and latch.")
+        shoot(page, "14-case-as-printed", dict(size, width=1800, height=1300, items=case_items(trays=False, boards=False), view=[-0.75, -0.45, 1.0], fov=24, zoom=0.8),
+              "How the case prints", "Open and flat, in one piece. The hinge and latch are already joined.")
         # 6 the two teams up close
         items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
                  stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]

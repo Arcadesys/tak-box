@@ -27,6 +27,10 @@ FLAT = (20.0, 20.0, 8.0)        # original Cat/Witch regular flats (weighted v2 
 CAP = (26.0, 20.0, 8.0)         # flat capstone envelope (weighted v2 Cat/Witch)
 PAWN = (19.4, 25.4)             # Cat/Witch pawn capstones: diameter, height (pieces/*-capstone.stl)
 FLATS_PER_PLAYER = 21
+# stick-on pads (Amazon B0GGHWMDSS, 3/8 inch round). 1.0 mm comes from a matching eBay listing that gives
+# 0.04 inch; the Amazon page could not be read. NOT MEASURED: measure one pad stuck down, then change these.
+PAD_BOARD = 1.0                 # pad on the underside of each board quarter: 4 layers in the box
+PAD_FLAT = 1.0                  # pad on each flat piece: 3 layers in each stack, makes the trays deeper
 CAPS_PER_PLAYER = 1
 
 # ---------------------------------------------------------------- board
@@ -74,7 +78,7 @@ SLOT_W = 12.0                    # finger channel across each column of wells
 SLOT_KEEP = 2.0                  # wall left below the channel (retains the bottom flat)
 # round seat for the pawn in the long well: stops the slim Shamrock and ROB pawns from tipping over
 SEAT_D = 13.2                    # pawn bases are 11.7 (shamrock) and 12.7 (ROB) across
-SEAT_H = 3.0                     # seat depth; the pawn still stands on the tray floor
+SEAT_H = 6.0                     # seat depth; the pawn still stands on the tray floor
 SEAT_LEAD = 0.8                  # 45 deg lead-in so the pawn drops in easily
 CAS_R = 2.0
 CAS_GAP = 0.4                    # between the two cassettes
@@ -180,8 +184,8 @@ def build_quarter():
 def cassette_dims(inner_x, inner_y):
     L = inner_x - 2 * SLIDE
     W = (inner_y - 2 * SLIDE - CAS_GAP) / 2
-    # deep enough for 3 flats, or a pawn capstone standing upright
-    H = CAS_FLOOR + max(STACK * FLAT[2], PAWN[1]) + HEADROOM
+    # deep enough for 3 padded flats, or a pawn capstone standing upright
+    H = CAS_FLOOR + max(STACK * (FLAT[2] + PAD_FLAT), PAWN[1] + PAD_FLAT) + HEADROOM
     return L, W, H
 
 
@@ -293,7 +297,7 @@ def main():
     # the cassettes need at least 4 columns of wells
     L, W, H = cassette_dims(inner_x, inner_y)
     cassette, cinfo = build_cassette(L, W, H)
-    contents = dict(cassette=H, total=H + 4 * (BOARD_T + RIDGE_H))
+    contents = dict(cassette=H, total=H + 4 * (BOARD_T + RIDGE_H + PAD_BOARD))
     base, lid, binfo = build_box(inner_x, inner_y, contents)
 
     OX, OY, closed_h = binfo["outer"]
