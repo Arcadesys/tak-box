@@ -13,6 +13,6 @@
     "pawn_headroom_mm": 0.6,
     "pawn_blocked_sideways_when_shaken_mm3": 37.373
   },
-  "holder_1_overlap_with_locked_box_mm3": 0.0,
-  "holder_2_overlap_with_locked_box_mm3": 0.0
+  "holder_1_overlap_with_closed_box_mm3": 0.0,
+  "holder_2_overlap_with_closed_box_mm3": 0.0
 }

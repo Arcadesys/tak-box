@@ -148,82 +148,99 @@
       22.0,
       3.0
     ],
-    "with_locks": [
+    "with_clasps": [
       111.3,
-      118.8,
+      121.6,
       53.0
     ],
-    "lock": {
-      "bars": 2,
-      "travel": 11.0,
-      "feet": 6,
+    "clasp": {
+      "clips": 2,
       "checks_mm3": {
         "shut": {
           "lid_base": 0.0,
-          "bars_base": 0.0,
-          "bars_lid": 0.0
+          "clips_base": 0.0,
+          "clips_lid": 0.0
         },
-        "locked_overlap_by_lift": {
+        "swing_overlap_with_base_by_degree": {
+          "0": 0.0,
+          "1": 3.511,
+          "2": 10.7977,
+          "3": 6.4041,
+          "4": 0.1,
+          "5": 0.0,
+          "6": 0.0,
+          "8": 0.0,
+          "10": 0.0,
+          "15": 0.0,
+          "20": 0.0,
+          "30": 0.0,
+          "45": 0.0,
+          "60": 0.0,
+          "90": 0.0
+        },
+        "swing_overlap_with_lid": 0.0,
+        "shut_overlap_by_lift": {
           "0.1": 0.0,
-          "0.5": 34.2,
-          "1": 91.2,
-          "2": 204.0
+          "0.5": 15.4879,
+          "1": 54.3259,
+          "2": 177.2676
         },
-        "open_lift_path_overlap": 0.0,
-        "slide_overlap_with_lid": 0.0,
-        "slide_overlap_with_base": [
-          0.0,
-          0.979,
-          2.9738,
-          2.9922,
-          2.9922,
-          2.9922,
-          2.9922,
-          2.9922,
-          2.9922,
-          2.0132,
-          0.0184,
-          0.0
-        ],
-        "one_bar_shut_overlap_at_1mm": 45.6
+        "open_lift_path_overlap": 0.0
       },
       "strength_estimate": {
         "young_MPa": 3000.0,
-        "tail_flex_mm": 0.7,
-        "tail_strain_percent": 0.68,
-        "slide_force_per_bar_N": [
-          6.6,
-          9.6
+        "click_flex_mm": 0.3,
+        "click_strain_percent": 0.2,
+        "push_to_click_N": [
+          21.0,
+          28.8
         ],
-        "lug_layer_stress_MPa_per_N_on_one_foot": 0.281,
-        "lid_pull_N_at_15_MPa": 320
+        "two_clip_pull_N_at_40_MPa": 195,
+        "hook_drop_mm_at_that_pull": 1.9,
+        "hook_drop_mm_per_10N_on_one_clip": 0.19
       }
     }
   },
   "meshes": {
-    "lock-bar": {
+    "clasp-clip": {
       "watertight": true,
-      "volume_cm3": 2.11,
+      "volume_cm3": 2.37,
       "bounds": [
         [
-          -53.66,
-          -7.0,
-          0.7
+          -12.0,
+          -10.4,
+          4.6
         ],
         [
-          50.0,
-          -0.8,
-          11.0
+          12.0,
+          -0.4,
+          43.0
         ]
       ]
     },
-    "lock-trial-base": {
+    "clasp-pin": {
       "watertight": true,
-      "volume_cm3": 8.92,
+      "volume_cm3": 0.23,
+      "bounds": [
+        [
+          -17.45,
+          -5.07,
+          38.85
+        ],
+        [
+          17.45,
+          -1.73,
+          41.67
+        ]
+      ]
+    },
+    "clasp-trial-base": {
+      "watertight": true,
+      "volume_cm3": 6.93,
       "bounds": [
         [
           0.0,
-          -9.0,
+          -7.6,
           0.0
         ],
         [
@@ -233,19 +250,19 @@
         ]
       ]
     },
-    "lock-trial-lid": {
+    "clasp-trial-lid": {
       "watertight": true,
-      "volume_cm3": 3.43,
+      "volume_cm3": 7.95,
       "bounds": [
         [
           0.0,
-          -4.9,
-          -11.1
+          -6.4,
+          0.0
         ],
         [
           111.3,
           7.0,
-          12.0
+          41.4
         ]
       ]
     },
@@ -299,32 +316,32 @@
     },
     "box-base": {
       "watertight": true,
-      "volume_cm3": 43.24,
+      "volume_cm3": 39.26,
       "bounds": [
         [
           0.0,
-          -9.0,
+          -7.6,
           0.0
         ],
         [
           111.3,
-          109.8,
+          108.4,
           21.6
         ]
       ]
     },
     "box-lid": {
       "watertight": true,
-      "volume_cm3": 49.86,
+      "volume_cm3": 43.24,
       "bounds": [
         [
           0.0,
-          -4.9,
-          -11.1
+          -6.4,
+          0.0
         ],
         [
           111.3,
-          105.7,
+          107.2,
           41.4
         ]
       ]

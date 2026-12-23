@@ -178,11 +178,24 @@ def main():
               "New: a round seat for the pawn", "Left: empty seat. Middle: shamrock. Right: ROB. (Cut-away corner.)")
         (R / "_corner.stl").unlink()
 
+        def clasp_items(dz=0, deg=0, dx=0):
+            """Clip and pin, front and back, on a lid lifted by dz, swung open by deg."""
+            import clasps
+            out = []
+            for m in (T(dx + o[0] / 2, 0, dz), T(dx + o[0] / 2, o[1], dz, 180)):
+                M = np.array(m).reshape(4, 4)
+                u, zp = clasps.PIVOT
+                a = np.radians(-deg)
+                R3 = np.eye(4)
+                R3[1:3, 1:3] = [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]
+                to, back = np.eye(4), np.eye(4)
+                to[:3, 3], back[:3, 3] = (0, u, -zp), (0, -u, zp)
+                out += [stl("clasp-clip", BAR, (M @ back @ R3 @ to).flatten().tolist()), stl("clasp-pin", BAR, m)]
+            return out
+
         # 4 packing order, exploded
         S = B.BOX_WALL + B.SLIDE
-        items = [stl("box-base", NAVY, T(0, 0, 0)),
-                 stl("lock-bar", BAR, T(o[0] / 2 + REP["box"]["lock"]["travel"], 0, 0)),
-                 stl("lock-bar", BAR, T(o[0] / 2 - REP["box"]["lock"]["travel"], o[1], 0, 180))]
+        items = [stl("box-base", NAVY, T(0, 0, 0))]
         z = B.BOX_FLOOR + 22
         items += [stl("cassette", GREY, T(S, S, z))] + tray_pieces(S, S, z, GREEN, GREEN, pawn="shamrock-pawn")
         items += [stl("cassette", "#4a4a4a", T(S, S + Wc + B.CAS_GAP, z))] + tray_pieces(S, S + Wc + B.CAS_GAP, z, SILVER, SILVER, pawn="rob-pawn")
@@ -192,24 +205,22 @@ def main():
             items += quarter(BOARD, T(S + 0.2 - qx0, S + 0.2, z + i * (B.BOARD_T + 6)))
         z += 4 * (B.BOARD_T + 6) + 22
         items.append(stl("box-lid", GOLD, T(0, 0, z)))
+        items += clasp_items(z + REP["box"]["lid_height"] - o[2], 0)
         shoot(page, "04-packing-order", dict(size, width=1400, height=1800, items=items, view=[-0.6, -1.0, 0.45], fov=26),
               "How it packs", "Base, 2 trays, 4 quarters, lid.")
 
-        # 5 closed box, 9 how the lock works
+        # 5 closed box, 9 how the clasp works
         OX, OY, OZ = o
         lid_z = OZ - REP["box"]["lid_height"]
-        travel = REP["box"]["lock"]["travel"]
 
-        def box_items(dx=0, slide=0, lift=0):
-            return [stl("box-base", NAVY, T(dx, 0, 0)), stl("box-lid", GOLD, T(dx, 0, lid_z + lift)),
-                    stl("lock-bar", BAR, T(dx + OX / 2 + slide, 0, 0)),
-                    stl("lock-bar", BAR, T(dx + OX / 2 - slide, OY, 0, 180))]
-        wl = REP["box"]["with_locks"]
+        def box_items(dx=0, deg=0, lift=0):
+            return [stl("box-base", NAVY, T(dx, 0, 0)), stl("box-lid", GOLD, T(dx, 0, lid_z + lift))] + clasp_items(lift, deg, dx)
+        wl = REP["box"]["with_clasps"]
         shoot(page, "05-box-closed", dict(size, width=1400, height=1100, items=box_items(), view=[0.6, -1.0, 0.7], fov=24),
-              "Closed box, locked", f"{wl[0]:.0f} × {wl[1]:.0f} × {wl[2]:.0f} mm. A sliding bar on the front and the back.")
-        shoot(page, "09-travel-lock", dict(size, width=2600, height=1500, items=box_items() + box_items(150, travel, 34),
-                                           view=[0.12, -1.0, 0.3], fov=22),
-              "Left: locked.  Right: open", "Slide both bars out 11 mm, then lift the lid straight up.", crop=True)
+              "Closed box", f"{wl[0]:.0f} × {wl[1]:.0f} × {wl[2]:.0f} mm. A flip-down clasp on the front and the back.")
+        shoot(page, "09-clasp", dict(size, width=2600, height=1500, items=box_items() + box_items(165, 60, 30),
+                                     view=[0.45, -1.0, 0.3], fov=22),
+              "Left: shut.  Right: open", "Pull each lip out, swing the clasp up, then lift the lid.", crop=True)
         # 6 the two teams up close
         items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
                  stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]

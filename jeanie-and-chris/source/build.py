@@ -19,7 +19,7 @@ from shapely.geometry import MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).parent))
-import locks  # noqa: E402
+import clasps  # noqa: E402
 
 PKG = Path(__file__).resolve().parents[1]
 MODELS = PKG / "models"
@@ -261,13 +261,10 @@ def build_box(inner_x, inner_y, contents_h):
         ribs.append(box(sx0 - 0.01, cy + (fy - 0.5) * inner_y - rw / 2, ix0, cy + (fy - 0.5) * inner_y + rw / 2))
         ribs.append(box(ix1, cy + (fy - 0.5) * inner_y - rw / 2, sx1 + 0.01, cy + (fy - 0.5) * inner_y + rw / 2))
     lid = lid + extrude(unary_union(ribs), lid_h - LID_TOP - rib_bottom, rib_bottom)
-    # travel lock on the front and back (see locks.py)
-    solid, window = locks.loops(shoulder_z)
-    # keep the loops outside the wall so they never fill the inside of the box
-    base = (base + locks.both(solid, OX, OY)) - locks.both(window, OX, OY)
-    base = base - extrude(inner, base_h, BOX_FLOOR)
-    lid = lid + locks.both(locks.lugs(shoulder_z, closed_h), OX, OY).translate((0, 0, -shoulder_z))
-    # finger notches on the short sides: lift the lid here once the bars are open
+    # flip-down clasps on the front and back (see clasps.py)
+    base = base + clasps.both(clasps.catch(shoulder_z), OX, OY) - extrude(inner, base_h, BOX_FLOOR)
+    lid = lid + clasps.both(clasps.ears(closed_h), OX, OY).translate((0, 0, -shoulder_z))
+    # finger notches on the short sides: lift the lid here once the clips are open
     notch = Polygon([(-NOTCH_W / 2, -1), (NOTCH_W / 2, -1), (NOTCH_W / 2, 0),
                      (NOTCH_W / 2 - NOTCH_H, NOTCH_H), (-NOTCH_W / 2 + NOTCH_H, NOTCH_H), (-NOTCH_W / 2, 0)])
     bar = Manifold.extrude(to_cs(notch), OX + 2)                   # (y, z, x)
@@ -296,13 +293,14 @@ def main():
 
     OX, OY, closed_h = binfo["outer"]
     seam = binfo["shoulder_z"]
-    lock = locks.check(base, lid, seam, OX, OY)
-    # trial: only the front strip of the box, enough to test one lock
+    clasp = clasps.check(base, lid, seam, OX, OY)
+    # trial: only the front strip of the box, enough to test one clasp
     strip = lambda h, z: extrude(box(-20, -20, 200, 7), h, z)
     parts = {
-        "lock-bar": locks.bar(),
-        "lock-trial-base": base ^ strip(60, -1),
-        "lock-trial-lid": lid ^ strip(27, -15),
+        "clasp-clip": clasps.clip(),
+        "clasp-pin": clasps.pin(),
+        "clasp-trial-base": base ^ strip(60, -1),
+        "clasp-trial-lid": lid ^ strip(60, -15),
         "board-quarter": quarter,
         "board-quarter-grid-inlay": inlay,
         "cassette": cassette,
@@ -362,9 +360,8 @@ def main():
                  base_height=round(binfo["base_h"], 2), lid_height=round(binfo["lid_h"], 2),
                  cassettes_stand_above_rim=CASSETTE_PROUD, lid_overlap=LIP_H, lid_fit_per_side=LID_FIT,
                  finger_notch=(NOTCH_W, NOTCH_H),
-                 with_locks=(round(OX, 2), round(OY + 2 * locks.LOOP_U, 2), round(closed_h, 2)),
-                 lock=dict(bars=2, travel=locks.TRAVEL, feet=2 * len(locks.LUGS), checks_mm3=lock,
-                           strength_estimate=locks.strength())),
+                 with_clasps=(round(OX, 2), round(OY + 2 * clasps.LIP_U, 2), round(closed_h, 2)),
+                 clasp=dict(clips=2, checks_mm3=clasp, strength_estimate=clasps.strength())),
         meshes={n: dict(watertight=bool(t.is_watertight), volume_cm3=round(t.volume / 1000, 2),
                         bounds=np.round(t.bounds, 2).tolist()) for n, t in meshes.items()},
     )

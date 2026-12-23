@@ -25,10 +25,10 @@ def load(n):
     return trimesh.load(M / f"{n}.stl")
 
 
-def flat_bar():
-    """The bar lying on its outer face."""
-    m = load("lock-bar")
-    m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+def clip_part():
+    """The clip standing on its side, so it flexes along its layers."""
+    m = load("clasp-clip")
+    m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
     return m
 
 
@@ -168,10 +168,11 @@ def main():
         plate("02-cassettes-x2", [(f"cassette-{i+1}", place(cas, 0, i * (cas.extents[1] + 10))) for i in range(2)]),
         plate("03-box-base-and-lid", [("box-base", place(base, 0, 0, rot=90)),
                                       ("box-lid-upside-down", place(lid, base.extents[1] + 8, 0, rot=90, flip=True))]),
-        plate("06-lock-bars-x2", [(f"lock-bar-{i+1}", place(flat_bar(), 0, i * 18)) for i in range(2)]),
-        plate("00-lock-trial", [("trial-base", place(load("lock-trial-base"), 0, 0)),
-                                ("trial-lid-upside-down", place(load("lock-trial-lid"), 0, 30, flip=True)),
-                                ("lock-bar", place(flat_bar(), 0, 60))]),
+        plate("06-clasps", [(f"clip-{i+1}", place(clip_part(), i * 50, 0)) for i in range(2)]
+              + [(f"hinge-pin-{i+1}", place(load("clasp-pin"), i * 45, 22)) for i in range(3)]),     # one spare pin
+        plate("00-clasp-trial", [("trial-base", place(load("clasp-trial-base"), 0, 0)),
+                                 ("trial-lid-upside-down", place(load("clasp-trial-lid"), 0, 30, flip=True)),
+                                 ("clip", place(clip_part(), 0, 60)), ("hinge-pin", place(load("clasp-pin"), 60, 62))]),
     ]
     plates.insert(0, board_canvas())
     (B.REPORTS / "plates.json").write_text(json.dumps(plates, indent=2))

@@ -69,31 +69,35 @@
       "box-lid-upside-down"
     ],
     "footprint": [
-      237.4,
+      237.6,
       111.3
     ]
   },
   {
-    "file": "PRINT/06-lock-bars-x2.3mf",
+    "file": "PRINT/06-clasps.3mf",
     "objects": [
-      "lock-bar-1",
-      "lock-bar-2"
+      "clip-1",
+      "clip-2",
+      "hinge-pin-1",
+      "hinge-pin-2",
+      "hinge-pin-3"
     ],
     "footprint": [
-      103.7,
-      28.3
+      124.9,
+      25.3
     ]
   },
   {
-    "file": "PRINT/00-lock-trial.3mf",
+    "file": "PRINT/00-clasp-trial.3mf",
     "objects": [
       "trial-base",
       "trial-lid-upside-down",
-      "lock-bar"
+      "clip",
+      "hinge-pin"
     ],
     "footprint": [
       111.3,
-      70.3
+      70.0
     ]
   }
 ]
