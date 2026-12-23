@@ -58,7 +58,7 @@ def main():
         at = (s, s + i * (W + B.CAS_GAP), B.BOX_FLOOR + 0.001)
         t = tray.translate(at)
         hit = (t ^ base).volume() + (t ^ lid.translate((0, 0, lid_z))).volume()
-        out[f"holder_{i + 1}_overlap_with_snap_box_mm3"] = round(hit, 4)
+        out[f"holder_{i + 1}_overlap_with_locked_box_mm3"] = round(hit, 4)
         assert hit < 1e-3, hit
     (B.REPORTS / "piece-holder.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=1))

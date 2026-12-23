@@ -35,16 +35,19 @@ Digital checks: every flat and pawn is a watertight solid. A full set of each te
 
 How to rebuild: download the two GLBs from Meshy, then run `source/meshy_import.py ROB.glb SHAMROCK.glb`, then `source/pieces.py`, then `source/piece_plates.py`, then `source/render.py`. The import turns each model Z-up, scales it to the 25.4 mm pawn height, reduces it to 200k faces, repairs it to one watertight solid and thickens the neck.
 
-### Snap-fit box (PLA)
+### Travel lock (PLA)
 
-The jigsaw v1 lid only slides on. This one clicks shut. The box is the same size, and the board is unchanged. **The new lid and base only work as a pair:** the bumps would jam on a jigsaw v1 base, which has no grooves.
+Austen found the snap-fit lid too weak for a bag, so this replaces it. The snap only gripped the lid. The lock puts a solid bar in the way, so the lid can't lift until you slide the bar.
 
-![Cut through one snap](previews/08-snap-fit.png)
+![Locked and open](previews/09-travel-lock.png)
 
-- **Snaps:** 4 bumps inside the lid, 2 on each long wall, 24 mm in from the corners. Each is 12 mm long and 0.6 mm high with 45° flanks, so both parts print without supports. They click into grooves 0.5 mm deep in the base lip, which leaves 0.7 mm of wall behind each groove.
-- **Opening:** the lid rim has a 22 × 3 mm finger notch in the middle of each short side. Lift there.
-- **PLA estimate** (`source/snap_fea.py`, results in `reports/snap-fea.json`): the 1 mm lid wall flexes 0.4 mm, a peak strain of about 0.26%. Opening should take about 18 to 29 N (2 to 3 kg). The base and all its contents weigh at most 5 N (0.5 kg) in solid PLA. A print 0.1 mm looser or tighter gives 14 to 36 N. This is a simplified calculation, not a physical test.
-- **Test first:** print `PRINT/00-snap-trial.3mf`. It holds one real lid and only the top 12 mm of the base. If the click is right, keep the lid and print just the full base from plate 3. To tune it, change `SNAP_P` in `source/build.py`: higher is firmer.
+- **How it works:** a bar on the front and another on the back run through loops on the base. When locked, each bar sits over three hooked feet on the lid. To open, pull each ridged handle out 11 mm until it clicks, then lift the lid straight up. The two handles are at opposite corners.
+- **By touch:** a handle tight against its loop means locked. A handle sticking out past the side of the box means open.
+- **Nothing loose:** the bars stay on the base while you play. Pull firmly past the open click to take one off.
+- **Size:** the lock makes the box 18 mm deeper: 111 × 119 × 53 mm. The inside, trays and board are unchanged.
+- **Compatibility:** print a new base, a new lid and two bars. Earlier lids and bases do not fit this lock.
+- **Strength estimate** (`strength()` in `source/locks.py`): about 32 kg of straight pull on the lid before the lid's feet reach 15 MPa across their layers. The base and contents weigh about half a kilo. This hand calculation covers the feet only, not the walls or an impact. Sliding a bar should take about 7 to 10 N (roughly 1 kg).
+- **Test first:** print `PRINT/00-lock-trial.3mf`. It has the front strip of the base, the front strip of the lid and one real bar (about 17 g). Push the bar in from the right until it clicks, then try to pull the lid strip off. For an easier or firmer click, change `NUB_H` in `source/locks.py`.
 
 Things to check on the first print (digital checks only so far):
 
@@ -64,9 +67,9 @@ One per player: 21 flats in seven stacks of 3, plus the pawn. Print `PRINT/02-ca
 
 ![Pawn seat](previews/10-pawn-seat.png)
 
-This holder is for the slim pawns only. The Cat and Witch pawns (19.4 mm) and the flat capstones need the jigsaw v1 tray. The outside size is the same, so it still fits both the plain and the snap-fit box.
+This holder is for the slim pawns only. The Cat and Witch pawns (19.4 mm) and the flat capstones need the jigsaw v1 tray. The outside size is the same, so it still fits both the plain and the locking box.
 
-`source/check_holder.py` tests it against the real meshes: all 21 flats of each team (including the knurled ROB flats), each pawn turned to 24 angles, and two holders inside the closed snap-fit box. No overlaps. Results are in `reports/piece-holder.json`. Digital checks only: not sliced, not printed.
+`source/check_holder.py` tests it against the real meshes: all 21 flats of each team (including the knurled ROB flats), each pawn turned to 24 angles, and two holders inside the closed locking box. No overlaps. Results are in `reports/piece-holder.json`. Digital checks only: not sliced, not printed.
 
 **First print:** one holder. Check that the pawn drops in and lifts out easily, and that you can pinch the flats out. If the seat is tight or loose, change `SEAT_D` in `source/build.py`.
 
@@ -78,7 +81,7 @@ A much simpler Tak set. There are no hinges, hooks or sliding covers.
 
 - **Board:** four identical quarters that press together like a jigsaw. Print the same part four times.
 - **Player trays:** one per player. Each holds 21 flats in stacks of 3 and one capstone. During play, each player keeps their own tray beside the board, so nobody sorts through loose pieces.
-- **Box:** a base and a slip-over lid. The trays go in first, then the four quarters stack on top of them.
+- **Box:** a base and a slip-over lid, held shut by two sliding bars. The trays go in first, then the four quarters stack on top of them.
 
 ![Ready to play](previews/01-ready-to-play.png)
 
@@ -89,7 +92,7 @@ A much simpler Tak set. There are no hinges, hooks or sliding covers.
 | Assembled board | 190 × 190 × 5 (5.2 at the grid ridges) | 5 × 5 field, 36 mm cells, 180 mm field (same as V16 to V26) |
 | One quarter | 105.5 × 95 × 5 | includes the 10.5 mm knob |
 | Player tray | 105.9 × 47.5 × 27.6 | 8 wells: 7 square (21 mm), 1 long (27 × 21 mm, with the round pawn seat) |
-| Closed box | 111.3 × 100.8 × 53 | base 21.6 tall, lid 41.4 tall, 10 mm overlap |
+| Closed box | 111.3 × 100.8 × 53 | without the locks; 111.3 × 118.8 × 53 with them |
 
 Pieces used for the original jigsaw v1 fit checks: the original **20 × 20 × 8 mm flats**, the **Cat and Witch pawn capstones** (round, 19.4 mm across, 25.4 mm tall, from `pieces/*-capstone.stl`) and the flat capstone envelope of **26 × 20 × 8 mm** (weighted v2). The tray is deep enough for the pawn to stand upright, with 0.6 mm to spare.
 
@@ -101,26 +104,28 @@ Pieces used for the original jigsaw v1 fit checks: the original **20 × 20 × 8 
 
 **Player trays.** Each tray has 8 wells. One long well has the round pawn seat. The other 7 wells take 3 flats each, which is exactly 21 flats. A 12 mm finger channel runs across each column of wells. It cuts through both long walls and the middle divider and goes down to 2 mm above the floor. That lets you pinch a flat from either side, and the flats (20 mm) can't fall out through it. You can also tip the tray over to pour the pieces out.
 
-**Box.** The trays stand 8 mm above the base rim, so they're easy to grab. The four quarters stack on top of the trays and act as the trays' lid. The box lid slides over a stepped lip on the base with 0.2 mm clearance on each side, and 4 snaps hold it shut. Small ribs inside the lid keep the board stack centred.
+**Box.** The trays stand 8 mm above the base rim, so they're easy to grab. The four quarters stack on top of the trays and act as the trays' lid. The box lid slides over a stepped lip on the base with 0.2 mm clearance on each side, and two sliding bars lock it. Small ribs inside the lid keep the board stack centred.
 
 ![How it packs](previews/04-packing-order.png)
 
 ## Print
 
-There are three plates, plus the snap trial above, for the Elegoo Centauri Carbon 2 (256 mm bed). 
+The board and box plates, plus the lock trial above, are for the Elegoo Centauri Carbon 2 (256 mm bed). 
 
 1. `PRINT/01-board-quarters-x4-CANVAS.3mf`: four quarters for the **CANVAS multi-filament system**. Each quarter is one object with two parts: the body on **slot 1 (black)** and the grid on **slot 2 (white)**. The project carries the V26 board print settings: Centauri Carbon 2, 0.4 mm nozzle, **0.10 mm layers**, prime tower in the back-right corner. Colour changes happen only in the top 0.8 mm (eight layers). To print the two-quarter trial, delete two quarters before slicing.
 2. `PRINT/02-cassettes-x2.3mf`: two trays, open side up.
-3. `PRINT/03-box-base-and-lid.3mf`: base open side up, lid upside down.
+3. `PRINT/03-box-base-and-lid.3mf`: base open side up, lid upside down, no supports.
+4. `PRINT/06-lock-bars-x2.3mf`: two lock bars, lying flat. Any PLA colour; a bright one is easier to see.
 
-Plates 2 and 3 are single-colour geometry: open them, pick your PLA profile and slice. None of the plates has been sliced. There's no ElegooSlicer in this environment, so there are no time or weight estimates yet.
+Plates 02, 03 and 06 are single-colour geometry: open them, pick your PLA profile and slice. None of the plates has been opened in ElegooSlicer yet.
 
 ## Checks run (digital only)
 
-`python jeanie-and-chris/source/build.py`, then `plates.py`, then `render.py`. Run `snap_fea.py` for the snap estimate. Python 3.13 with manifold3d, shapely and trimesh. Previews are rendered from the exported STLs with three.js in headless Chromium.
+`python jeanie-and-chris/source/build.py`, then `plates.py`, then `render.py`. Python 3.13 with manifold3d, shapely and trimesh. Previews are rendered from the exported STLs with three.js in headless Chromium.
 
-- The lid and base overlap by 0 mm³ when shut and when lifted clear. They do overlap at 1 to 4.9 mm of lift, which is the snap holding.
-- All five meshes are watertight single solids. Each 3MF loads back with every named object present.
+- Lock: with the bars in, nothing overlaps when shut, and the feet hit the bars within 0.5 mm of lift. One bar alone also blocks a straight lift. With the bars open, the lid lifts off along its whole path with no overlap. Only the click bump touches the base while a bar slides.
+- The trial, box and lock-bar plates slice in PrusaSlicer with generic PLA settings and no supports: about 17 g, 100 g and 5 g. They have not been opened in ElegooSlicer.
+- All eight meshes are watertight single solids. Each 3MF loads back with every named object present.
 - In the CANVAS board plate, all 8 parts read back with matching meshes and the right filament slot (body 1, grid 2). The prime tower is clear of the quarters.
 - The four rotated quarters overlap by 0 mm² and tile the 190 mm square. The only open area is the 17.5 mm² of socket clearance.
 - The trays fit inside the box with 0.3 mm on each side and a 0.4 mm gap between them. The quarter stack fits with 0.5 mm on each side. The stack height is 48.4 mm against 49 mm of inside height.

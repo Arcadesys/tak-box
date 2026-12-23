@@ -69,19 +69,31 @@
       "box-lid-upside-down"
     ],
     "footprint": [
-      211.6,
+      237.4,
       111.3
     ]
   },
   {
-    "file": "PRINT/00-snap-trial.3mf",
+    "file": "PRINT/06-lock-bars-x2.3mf",
     "objects": [
-      "base-ring",
-      "box-lid-upside-down"
+      "lock-bar-1",
+      "lock-bar-2"
     ],
     "footprint": [
-      211.6,
-      111.3
+      103.7,
+      28.3
+    ]
+  },
+  {
+    "file": "PRINT/00-lock-trial.3mf",
+    "objects": [
+      "trial-base",
+      "trial-lid-upside-down",
+      "lock-bar"
+    ],
+    "footprint": [
+      111.3,
+      70.3
     ]
   }
 ]

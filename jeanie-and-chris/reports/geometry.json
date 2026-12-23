@@ -144,47 +144,108 @@
     "cassettes_stand_above_rim": 8.0,
     "lid_overlap": 10.0,
     "lid_fit_per_side": 0.2,
-    "snap": {
-      "bumps": 4,
-      "on": "long walls",
-      "centre_from_corner": 24.0,
-      "length": 12.0,
-      "wall_flex_needed": 0.4,
-      "groove_depth": 0.5,
-      "wall_left_behind_groove": 0.7,
-      "finger_notch": [
-        22.0,
-        3.0
-      ],
-      "rigid_overlap_mm3_by_lift_mm": {
-        "0": 0.0,
-        "0.05": 0.0,
-        "0.5": 7.68,
-        "1": 14.28,
-        "2": 15.36,
-        "3": 15.36,
-        "4": 15.36,
-        "4.9": 9.6,
-        "6": 0.0,
-        "8": 0.0,
-        "12": 0.0
+    "finger_notch": [
+      22.0,
+      3.0
+    ],
+    "with_locks": [
+      111.3,
+      118.8,
+      53.0
+    ],
+    "lock": {
+      "bars": 2,
+      "travel": 11.0,
+      "feet": 6,
+      "checks_mm3": {
+        "shut": {
+          "lid_base": 0.0,
+          "bars_base": 0.0,
+          "bars_lid": 0.0
+        },
+        "locked_overlap_by_lift": {
+          "0.1": 0.0,
+          "0.5": 34.2,
+          "1": 91.2,
+          "2": 204.0
+        },
+        "open_lift_path_overlap": 0.0,
+        "slide_overlap_with_lid": 0.0,
+        "slide_overlap_with_base": [
+          0.0,
+          0.979,
+          2.9738,
+          2.9922,
+          2.9922,
+          2.9922,
+          2.9922,
+          2.9922,
+          2.9922,
+          2.0132,
+          0.0184,
+          0.0
+        ],
+        "one_bar_shut_overlap_at_1mm": 45.6
+      },
+      "strength_estimate": {
+        "young_MPa": 3000.0,
+        "tail_flex_mm": 0.7,
+        "tail_strain_percent": 0.68,
+        "slide_force_per_bar_N": [
+          6.6,
+          9.6
+        ],
+        "lug_layer_stress_MPa_per_N_on_one_foot": 0.281,
+        "lid_pull_N_at_15_MPa": 320
       }
     }
   },
   "meshes": {
-    "snap-trial-base-ring": {
+    "lock-bar": {
       "watertight": true,
-      "volume_cm3": 6.82,
+      "volume_cm3": 2.11,
+      "bounds": [
+        [
+          -53.66,
+          -7.0,
+          0.7
+        ],
+        [
+          50.0,
+          -0.8,
+          11.0
+        ]
+      ]
+    },
+    "lock-trial-base": {
+      "watertight": true,
+      "volume_cm3": 8.92,
       "bounds": [
         [
           0.0,
-          0.0,
-          9.6
+          -9.0,
+          0.0
         ],
         [
           111.3,
-          100.8,
+          7.0,
           21.6
+        ]
+      ]
+    },
+    "lock-trial-lid": {
+      "watertight": true,
+      "volume_cm3": 3.43,
+      "bounds": [
+        [
+          0.0,
+          -4.9,
+          -11.1
+        ],
+        [
+          111.3,
+          7.0,
+          12.0
         ]
       ]
     },
@@ -238,32 +299,32 @@
     },
     "box-base": {
       "watertight": true,
-      "volume_cm3": 36.7,
+      "volume_cm3": 43.24,
       "bounds": [
         [
           0.0,
-          0.0,
+          -9.0,
           0.0
         ],
         [
           111.3,
-          100.8,
+          109.8,
           21.6
         ]
       ]
     },
     "box-lid": {
       "watertight": true,
-      "volume_cm3": 41.23,
+      "volume_cm3": 49.86,
       "bounds": [
         [
           0.0,
-          0.0,
-          0.0
+          -4.9,
+          -11.1
         ],
         [
           111.3,
-          100.8,
+          105.7,
           41.4
         ]
       ]

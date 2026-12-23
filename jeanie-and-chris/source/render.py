@@ -15,7 +15,7 @@ import threading
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build as B  # noqa: E402
@@ -24,6 +24,7 @@ R = Path(__file__).parent / "render"
 PV = B.PKG / "previews"
 BOARD = "#232323"
 NAVY, GOLD, WHITE, INK, RED, GREY = "#1f3b73", "#e8a33d", "#f7f7f2", "#1a1a1a", "#d43a2f", "#7d7d7d"
+BAR = "#ff5a00"
 GREEN, SILVER = "#1f8a4c", "#c9ccd2"   # shamrock team, ROB team
 REP = json.loads((B.REPORTS / "geometry.json").read_text())
 
@@ -98,7 +99,7 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
 ONLY = tuple(sys.argv[1:])
 
 
-def shoot(page, name, spec, title, sub):
+def shoot(page, name, spec, title, sub, crop=False):
     if ONLY and not name.startswith(ONLY):
         return
     (R / "scene.json").write_text(json.dumps(spec))
@@ -107,6 +108,9 @@ def shoot(page, name, spec, title, sub):
     tmp = R / "_shot.png"
     page.locator("canvas").screenshot(path=str(tmp))
     img = Image.open(tmp).convert("RGB")
+    if crop:                                     # trim the empty white around a wide scene
+        x0, y0, x1, y1 = ImageChops.difference(img, Image.new("RGB", img.size, "white")).getbbox()
+        img = img.crop((max(x0 - 50, 0), max(y0 - 30, 0), x1 + 50, y1 + 40))
     band = 190
     out = Image.new("RGB", (img.width, img.height + band), "white")
     out.paste(img, (0, band))
@@ -176,7 +180,9 @@ def main():
 
         # 4 packing order, exploded
         S = B.BOX_WALL + B.SLIDE
-        items = [stl("box-base", NAVY, T(0, 0, 0))]
+        items = [stl("box-base", NAVY, T(0, 0, 0)),
+                 stl("lock-bar", BAR, T(o[0] / 2 + REP["box"]["lock"]["travel"], 0, 0)),
+                 stl("lock-bar", BAR, T(o[0] / 2 - REP["box"]["lock"]["travel"], o[1], 0, 180))]
         z = B.BOX_FLOOR + 22
         items += [stl("cassette", GREY, T(S, S, z))] + tray_pieces(S, S, z, GREEN, GREEN, pawn="shamrock-pawn")
         items += [stl("cassette", "#4a4a4a", T(S, S + Wc + B.CAS_GAP, z))] + tray_pieces(S, S + Wc + B.CAS_GAP, z, SILVER, SILVER, pawn="rob-pawn")
@@ -189,10 +195,21 @@ def main():
         shoot(page, "04-packing-order", dict(size, width=1400, height=1800, items=items, view=[-0.6, -1.0, 0.45], fov=26),
               "How it packs", "Base, 2 trays, 4 quarters, lid.")
 
-        # 5 closed box
-        items = [stl("box-base", NAVY, T(0, 0, 0)), stl("box-lid", GOLD, T(0, 0, REP["box"]["closed_outer"][2] - REP["box"]["lid_height"]))]
-        shoot(page, "05-box-closed", dict(size, width=1400, height=1100, items=items, view=[-0.6, -1.0, 0.7], fov=24),
-              "Closed box", f"{o[0]:.0f} × {o[1]:.0f} × {o[2]:.0f} mm. The lid snaps onto the base.")
+        # 5 closed box, 9 how the lock works
+        OX, OY, OZ = o
+        lid_z = OZ - REP["box"]["lid_height"]
+        travel = REP["box"]["lock"]["travel"]
+
+        def box_items(dx=0, slide=0, lift=0):
+            return [stl("box-base", NAVY, T(dx, 0, 0)), stl("box-lid", GOLD, T(dx, 0, lid_z + lift)),
+                    stl("lock-bar", BAR, T(dx + OX / 2 + slide, 0, 0)),
+                    stl("lock-bar", BAR, T(dx + OX / 2 - slide, OY, 0, 180))]
+        wl = REP["box"]["with_locks"]
+        shoot(page, "05-box-closed", dict(size, width=1400, height=1100, items=box_items(), view=[0.6, -1.0, 0.7], fov=24),
+              "Closed box, locked", f"{wl[0]:.0f} × {wl[1]:.0f} × {wl[2]:.0f} mm. A sliding bar on the front and the back.")
+        shoot(page, "09-travel-lock", dict(size, width=2600, height=1500, items=box_items() + box_items(150, travel, 34),
+                                           view=[0.12, -1.0, 0.3], fov=22),
+              "Left: locked.  Right: open", "Slide both bars out 11 mm, then lift the lid straight up.", crop=True)
         # 6 the two teams up close
         items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
                  stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]
@@ -218,8 +235,6 @@ def main():
         br.close()
     srv.shutdown()
     models.unlink()
-    import snap_diagram
-    snap_diagram.main()              # 08: cut through one snap
 
 
 if __name__ == "__main__":

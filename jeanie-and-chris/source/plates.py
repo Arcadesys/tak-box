@@ -25,6 +25,13 @@ def load(n):
     return trimesh.load(M / f"{n}.stl")
 
 
+def flat_bar():
+    """The bar lying on its outer face."""
+    m = load("lock-bar")
+    m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    return m
+
+
 def place(mesh, x, y, rot=0.0, flip=False):
     m = mesh.copy()
     if flip:
@@ -160,9 +167,11 @@ def main():
     plates = [
         plate("02-cassettes-x2", [(f"cassette-{i+1}", place(cas, 0, i * (cas.extents[1] + 10))) for i in range(2)]),
         plate("03-box-base-and-lid", [("box-base", place(base, 0, 0, rot=90)),
-                                      ("box-lid-upside-down", place(lid, base.extents[1] + 10, 0, rot=90, flip=True))]),
-        plate("00-snap-trial", [("base-ring", place(load("snap-trial-base-ring"), 0, 0, rot=90)),
-                                      ("box-lid-upside-down", place(lid, base.extents[1] + 10, 0, rot=90, flip=True))]),
+                                      ("box-lid-upside-down", place(lid, base.extents[1] + 8, 0, rot=90, flip=True))]),
+        plate("06-lock-bars-x2", [(f"lock-bar-{i+1}", place(flat_bar(), 0, i * 18)) for i in range(2)]),
+        plate("00-lock-trial", [("trial-base", place(load("lock-trial-base"), 0, 0)),
+                                ("trial-lid-upside-down", place(load("lock-trial-lid"), 0, 30, flip=True)),
+                                ("lock-bar", place(flat_bar(), 0, 60))]),
     ]
     plates.insert(0, board_canvas())
     (B.REPORTS / "plates.json").write_text(json.dumps(plates, indent=2))
