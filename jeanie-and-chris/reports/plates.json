@@ -69,18 +69,7 @@
       "box-lid-upside-down"
     ],
     "footprint": [
-      211.6,
-      111.3
-    ]
-  },
-  {
-    "file": "PRINT/00-snap-trial.3mf",
-    "objects": [
-      "base-ring",
-      "box-lid-upside-down"
-    ],
-    "footprint": [
-      211.6,
+      216.0,
       111.3
     ]
   }

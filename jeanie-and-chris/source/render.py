@@ -15,7 +15,7 @@ import threading
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build as B  # noqa: E402
@@ -24,6 +24,7 @@ R = Path(__file__).parent / "render"
 PV = B.PKG / "previews"
 BOARD = "#232323"
 NAVY, GOLD, WHITE, INK, RED, GREY = "#1f3b73", "#e8a33d", "#f7f7f2", "#1a1a1a", "#d43a2f", "#7d7d7d"
+BAR = "#ff5a00"
 GREEN, SILVER = "#1f8a4c", "#c9ccd2"   # shamrock team, ROB team
 REP = json.loads((B.REPORTS / "geometry.json").read_text())
 
@@ -75,7 +76,7 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
         z = B.CAS_FLOOR
         if cw > B.WELL and pawn and not cap_done:
             cap_done = True
-            items.append(pawn_item(pawn, cap, ox + x + cw / 2, oy + y + cd / 2, oz + z))
+            items.append(pawn_item(pawn, cap, ox + x + cw / 2, oy + y + cd / 2, oz + z + B.PAD_FLAT))
             continue
         if cw > B.WELL and not cap_done:
             cap_done = True
@@ -85,6 +86,7 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
         else:
             n = min(3, left)
         for _ in range(n):
+            z += B.PAD_FLAT
             if pawn:                             # the real engraved flats of the same team
                 items.append(pawn_item(pawn.replace("-pawn", "-flat"), team, ox + x + cw / 2, oy + y + cd / 2, oz + z))
                 z += B.FLAT[2]
@@ -98,7 +100,50 @@ def tray_pieces(ox, oy, oz, team, cap, n_flats=21, pawn=None):
 ONLY = tuple(sys.argv[1:])
 
 
-def shoot(page, name, spec, title, sub):
+# ---------------------------------------------------------------- hinged case
+def about_x(deg, y, z):
+    c, s = np.cos(np.radians(deg)), np.sin(np.radians(deg))
+    M = np.eye(4)
+    M[1:3, 1:3] = [[c, -s], [s, c]]
+    M[1:3, 3] = [y - c * y + s * z, z - s * y - c * z]
+    return M
+
+
+def moved(items, M):
+    return [dict(it, matrix=(M @ np.array(it["matrix"]).reshape(4, 4)).flatten().tolist()) for it in items]
+
+
+def case_items(lid=180, latch=90, trays=True, slide=0.0, boards=True, lift=0.0):
+    """The hinged case at any opening angle. slide: how far the board stack is pulled out of its half."""
+    import case as C
+    g = C.layout()
+    I = T()
+    swing = about_x(-lid, *g["axis"])
+    out = [stl("case-tray-half", NAVY, I)]
+    out += moved([stl("case-board-half", GOLD, I)], swing)
+    out += moved([stl("case-latch", BAR, I)], swing @ about_x(-latch, *g["latch_axis"]))
+    s, (L, W, H) = B.BOX_WALL + B.SLIDE, g["tray"]
+    if trays:
+        for i, (col, pawn, tc) in enumerate(((GREEN, "shamrock-pawn", GREY), (SILVER, "rob-pawn", "#4a4a4a"))):
+            y, z = s + i * (W + B.CAS_GAP), B.BOX_FLOOR + lift
+            out += [stl("cassette", tc, T(s, y, z))] + tray_pieces(s, y, z, col, col, pawn=pawn)
+    if boards:
+        t = B.BOARD_T + B.RIDGE_H + B.PAD_BOARD
+        z = g["lid_rim"] + C.LIP_FLAT + C.LIP_IN - (B.SLIDE + 0.2) + 0.05
+        q = []
+        for i in range(4):                       # grid side towards the trays, so it faces up when the case is open
+            flip = np.diag([-1.0, 1.0, -1.0, 1.0])
+            flip[:3, 3] = [B.BOX_WALL + s + 0.2 + B.Q - B.BOX_WALL, s + 0.2, z + i * t + B.BOARD_T + B.RIDGE_H]
+            q += moved(quarter(BOARD, T()), T4(0, -slide, 0) @ flip)
+        out += moved(q, swing)
+    return out
+
+
+def T4(x, y, z):
+    return np.array(T(x, y, z)).reshape(4, 4)
+
+
+def shoot(page, name, spec, title, sub, crop=False):
     if ONLY and not name.startswith(ONLY):
         return
     (R / "scene.json").write_text(json.dumps(spec))
@@ -107,6 +152,9 @@ def shoot(page, name, spec, title, sub):
     tmp = R / "_shot.png"
     page.locator("canvas").screenshot(path=str(tmp))
     img = Image.open(tmp).convert("RGB")
+    if crop:                                     # trim the empty white around a wide scene
+        x0, y0, x1, y1 = ImageChops.difference(img, Image.new("RGB", img.size, "white")).getbbox()
+        img = img.crop((max(x0 - 50, 0), max(y0 - 30, 0), x1 + 50, y1 + 40))
     band = 190
     out = Image.new("RGB", (img.width, img.height + band), "white")
     out.paste(img, (0, band))
@@ -189,10 +237,48 @@ def main():
         shoot(page, "04-packing-order", dict(size, width=1400, height=1800, items=items, view=[-0.6, -1.0, 0.45], fov=26),
               "How it packs", "Base, 2 trays, 4 quarters, lid.")
 
-        # 5 closed box
-        items = [stl("box-base", NAVY, T(0, 0, 0)), stl("box-lid", GOLD, T(0, 0, REP["box"]["closed_outer"][2] - REP["box"]["lid_height"]))]
-        shoot(page, "05-box-closed", dict(size, width=1400, height=1100, items=items, view=[-0.6, -1.0, 0.7], fov=24),
-              "Closed box", f"{o[0]:.0f} × {o[1]:.0f} × {o[2]:.0f} mm. The lid snaps onto the base.")
+        # 5 closed box, 9 the band
+        OX, OY, OZ = o
+        lid_z = OZ - REP["box"]["lid_height"]
+
+        def box_items(dx=0, band=True):
+            out = [stl("box-base", NAVY, T(dx, 0, 0)), stl("box-lid", GOLD, T(dx, 0, lid_z))]
+            if band:                                  # a bought band, drawn as four flat straps
+                w, t = B.BAND_W, 1.2
+                x = dx + (OX - w) / 2
+                for dims, at in (([w, OY + 2 * t, t], (x, -t, OZ)), ([w, OY + 2 * t, t], (x, -t, -t)),
+                                 ([w, t, OZ], (x, -t, 0)), ([w, t, OZ], (x, OY, 0))):
+                    out.append(dict(box=dims, color=BAR, matrix=T(*at)))
+            return out
+        wl = REP["box"]["with_guides"]
+        shoot(page, "05-box-closed", dict(size, width=1400, height=1100, items=box_items(), view=[0.6, -1.0, 0.7], fov=24),
+              "Closed box with its band", f"{wl[0]:.0f} × {wl[1]:.0f} × {wl[2]:.0f} mm. A 25 mm elastic band holds it shut.")
+        shoot(page, "09-band", dict(size, width=2600, height=1500, items=box_items() + box_items(165, False),
+                                    view=[0.45, -1.0, 0.6], fov=22),
+              "Left: band on.  Right: band off", "Two low guides on the front and back keep the band centred.", crop=True)
+        # 11 to 14 the hinged case
+        fit = json.loads((B.REPORTS / "hinged-case.json").read_text())
+        shoot(page, "11-case-open", dict(size, width=1800, height=1300, items=case_items(), view=[-0.75, -0.35, 1.0], fov=24, zoom=0.8),
+              "Hinged case, open and packed", "Trays in one half. The 4 board pieces in the other.")
+        steps = [("1. Drop in both trays", case_items(boards=False, lift=38)),
+                 ("2. Slide in the board pieces", case_items(slide=62)),
+                 ("3. Swing the board half over", case_items(lid=80)),
+                 ("4. Fold the latch down, click", case_items(lid=0, latch=0))]
+        if not ONLY or "12-case-packing".startswith(ONLY):
+            cells = []
+            for i, (label, items) in enumerate(steps):
+                shoot(page, "12-case-packing", dict(size, width=1300, height=1000, items=items, view=[-0.75, -0.45 if i < 3 else -1.0, 0.85], fov=24, zoom=(0.8, 0.8, 1.0, 1.0)[i]), label, "")
+                cells.append(Image.open(PV / "12-case-packing.png").convert("RGB"))
+            w, h = cells[0].size
+            sheet = Image.new("RGB", (2 * w, 2 * h), "white")
+            for i, c in enumerate(cells):
+                sheet.paste(c, ((i % 2) * w, (i // 2) * h))
+            sheet.save(PV / "12-case-packing.png")
+        b = fit["closed_outer"]
+        shoot(page, "13-case-shut", dict(size, width=1500, height=1150, items=case_items(lid=0, latch=0), view=[0.55, -1.0, 0.65], fov=24, zoom=0.9),
+              "Hinged case, shut", f"{b['body'][0]:.0f} × {b['depth_with_hinge_and_latch']:.0f} × {b['body'][2]:.0f} mm, with the hinge and latch.")
+        shoot(page, "14-case-as-printed", dict(size, width=1800, height=1300, items=case_items(trays=False, boards=False), view=[-0.75, -0.45, 1.0], fov=24, zoom=0.8),
+              "How the case prints", "Open and flat, in one piece. The hinge and latch are already joined.")
         # 6 the two teams up close
         items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
                  stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]
@@ -218,8 +304,6 @@ def main():
         br.close()
     srv.shutdown()
     models.unlink()
-    import snap_diagram
-    snap_diagram.main()              # 08: cut through one snap
 
 
 if __name__ == "__main__":
