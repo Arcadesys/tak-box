@@ -161,6 +161,8 @@ def main():
         plate("02-cassettes-x2", [(f"cassette-{i+1}", place(cas, 0, i * (cas.extents[1] + 10))) for i in range(2)]),
         plate("03-box-base-and-lid", [("box-base", place(base, 0, 0, rot=90)),
                                       ("box-lid-upside-down", place(lid, base.extents[1] + 10, 0, rot=90, flip=True))]),
+        plate("00-snap-trial", [("base-ring", place(load("snap-trial-base-ring"), 0, 0, rot=90)),
+                                      ("box-lid-upside-down", place(lid, base.extents[1] + 10, 0, rot=90, flip=True))]),
     ]
     plates.insert(0, board_canvas())
     (B.REPORTS / "plates.json").write_text(json.dumps(plates, indent=2))

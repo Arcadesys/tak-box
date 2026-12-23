@@ -166,7 +166,7 @@ def main():
         # 5 closed box
         items = [stl("box-base", NAVY, T(0, 0, 0)), stl("box-lid", GOLD, T(0, 0, REP["box"]["closed_outer"][2] - REP["box"]["lid_height"]))]
         shoot(page, "05-box-closed", dict(size, width=1400, height=1100, items=items, view=[-0.6, -1.0, 0.7], fov=24),
-              "Closed box", f"{o[0]:.0f} × {o[1]:.0f} × {o[2]:.0f} mm. The lid slides over the base.")
+              "Closed box", f"{o[0]:.0f} × {o[1]:.0f} × {o[2]:.0f} mm. The lid snaps onto the base.")
         # 6 the two teams up close
         items = [stl("shamrock-pawn", GREEN, T(-14, 0, 0)), stl("rob-pawn", SILVER, T(14, 0, 0, 0)),
                  stl("shamrock-flat", GREEN, T(-14, -30, 0)), stl("rob-flat", SILVER, T(14, -30, 0))]
@@ -178,6 +178,8 @@ def main():
         br.close()
     srv.shutdown()
     models.unlink()
+    import snap_diagram
+    snap_diagram.main()              # 08: cut through one snap
 
 
 if __name__ == "__main__":

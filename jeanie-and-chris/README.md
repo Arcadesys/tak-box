@@ -18,6 +18,17 @@ Two teams: **Shamrock** and **ROB** (a stylised take on the R.O.B. robot).
 
 How to rebuild: download the two GLBs from Meshy, then run `source/meshy_import.py ROB.glb SHAMROCK.glb`, then `source/pieces.py`, then `source/render.py`. The import turns each model Z-up, scales it to the 25.4 mm pawn height, reduces it to 200k faces, repairs it to one watertight solid and thickens the neck.
 
+### Snap-fit box (PLA)
+
+The jigsaw v1 lid only slides on. This one clicks shut. The box is the same size, and the trays and board are unchanged. **The new lid and base only work as a pair:** the bumps would jam on a jigsaw v1 base, which has no grooves.
+
+![Cut through one snap](previews/08-snap-fit.png)
+
+- **Snaps:** 4 bumps inside the lid, 2 on each long wall, 24 mm in from the corners. Each is 12 mm long and 0.6 mm high with 45° flanks, so both parts print without supports. They click into grooves 0.5 mm deep in the base lip, which leaves 0.7 mm of wall behind each groove.
+- **Opening:** the lid rim has a 22 × 3 mm finger notch in the middle of each short side. Lift there.
+- **PLA estimate** (`source/snap_fea.py`, results in `reports/snap-fea.json`): the 1 mm lid wall flexes 0.4 mm, a peak strain of about 0.26%. Opening should take about 18 to 29 N (2 to 3 kg). The base and all its contents weigh at most 5 N (0.5 kg) in solid PLA. A print 0.1 mm looser or tighter gives 14 to 36 N. This is a simplified calculation, not a physical test.
+- **Test first:** print `PRINT/00-snap-trial.3mf`. It holds one real lid and only the top 12 mm of the base. If the click is right, keep the lid and print just the full base from plate 3. To tune it, change `SNAP_P` in `source/build.py`: higher is firmer.
+
 Things to check on the first print (digital checks only so far):
 
 - **ROB's arms and hands stick out forward**, so ROB needs supports when it prints upright. The shamrock leaves are a thin upright fan (about 2.2 mm thick) and print without supports.
@@ -57,13 +68,13 @@ Pieces used for every fit check: the original **20 × 20 × 8 mm flats**, the **
 
 ![Player tray](previews/03-player-tray.png)
 
-**Box.** The trays stand 8 mm above the base rim, so they're easy to grab. The four quarters stack on top of the trays and act as the trays' lid. The box lid slides over a stepped lip on the base with 0.2 mm clearance on each side. Small ribs inside the lid keep the board stack centred.
+**Box.** The trays stand 8 mm above the base rim, so they're easy to grab. The four quarters stack on top of the trays and act as the trays' lid. The box lid slides over a stepped lip on the base with 0.2 mm clearance on each side, and 4 snaps hold it shut. Small ribs inside the lid keep the board stack centred.
 
 ![How it packs](previews/04-packing-order.png)
 
 ## Print
 
-There are three plates for the Elegoo Centauri Carbon 2 (256 mm bed). 
+There are three plates, plus the snap trial above, for the Elegoo Centauri Carbon 2 (256 mm bed). 
 
 1. `PRINT/01-board-quarters-x4-CANVAS.3mf`: four quarters for the **CANVAS multi-filament system**. Each quarter is one object with two parts: the body on **slot 1 (black)** and the grid on **slot 2 (white)**. The project carries the V26 board print settings: Centauri Carbon 2, 0.4 mm nozzle, **0.10 mm layers**, prime tower in the back-right corner. Colour changes happen only in the top 0.8 mm (eight layers). To print the two-quarter trial, delete two quarters before slicing.
 2. `PRINT/02-cassettes-x2.3mf`: two trays, open side up.
@@ -73,8 +84,9 @@ Plates 2 and 3 are single-colour geometry: open them, pick your PLA profile and 
 
 ## Checks run (digital only)
 
-`python jeanie-and-chris/source/build.py`, then `plates.py`, then `render.py`. Python 3.13 with manifold3d, shapely and trimesh. Previews are rendered from the exported STLs with three.js in headless Chromium.
+`python jeanie-and-chris/source/build.py`, then `plates.py`, then `render.py`. Run `snap_fea.py` for the snap estimate. Python 3.13 with manifold3d, shapely and trimesh. Previews are rendered from the exported STLs with three.js in headless Chromium.
 
+- The lid and base overlap by 0 mm³ when shut and when lifted clear. They do overlap at 1 to 4.9 mm of lift, which is the snap holding.
 - All five meshes are watertight single solids. Each 3MF loads back with every named object present.
 - In the CANVAS board plate, all 8 parts read back with matching meshes and the right filament slot (body 1, grid 2). The prime tower is clear of the quarters.
 - The four rotated quarters overlap by 0 mm² and tile the 190 mm square. The only open area is the 17.5 mm² of socket clearance.
