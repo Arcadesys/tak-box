@@ -18,5 +18,57 @@
   ],
   "min_gap_mm": 6.0,
   "mesh_readback": true
+ },
+ {
+  "file": "PRINT/03-mint-board-x4-CANVAS.3mf",
+  "layer_height": "0.1",
+  "prime_tower_xy_width": [
+   212.0,
+   212.0,
+   35.0
+  ],
+  "parts": [
+   {
+    "part": "quarter-1-body",
+    "slot": 2,
+    "mesh_and_slot_readback": true
+   },
+   {
+    "part": "quarter-1-grid",
+    "slot": 1,
+    "mesh_and_slot_readback": true
+   },
+   {
+    "part": "quarter-2-body",
+    "slot": 2,
+    "mesh_and_slot_readback": true
+   },
+   {
+    "part": "quarter-2-grid",
+    "slot": 1,
+    "mesh_and_slot_readback": true
+   },
+   {
+    "part": "quarter-3-body",
+    "slot": 2,
+    "mesh_and_slot_readback": true
+   },
+   {
+    "part": "quarter-3-grid",
+    "slot": 1,
+    "mesh_and_slot_readback": true
+   },
+   {
+    "part": "quarter-4-body",
+    "slot": 2,
+    "mesh_and_slot_readback": true
+   },
+   {
+    "part": "quarter-4-grid",
+    "slot": 1,
+    "mesh_and_slot_readback": true
+   }
+  ],
+  "prime_tower_clear_of_parts": true
  }
 ]
