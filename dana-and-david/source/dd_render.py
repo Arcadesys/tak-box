@@ -1,4 +1,4 @@
-"""Pres from the exported STLs, using the Jeanie and Chris three.js page.
+"""Previews from the exported STLs, using the Jeanie and Chris three.js page.
 
     THREE_DIR=/path/to/node_modules/three python dana-and-david/source/dd_render.py
 Needs Node with playwright, and npm three.
@@ -31,7 +31,7 @@ def item(name, color, *pos):
 
 
 def main():
-    out = D.PKG / "pres"
+    out = D.PKG / "previews"
     out.mkdir(exist_ok=True)
     root = Path(tempfile.mkdtemp())
     shutil.copy(D.JC_SOURCE / "render" / "index.html", root)
@@ -77,7 +77,7 @@ def main():
         items.append(item(f"{t}-pawn", c, sx, oy + sy, B.CAS_FLOOR))
         items += [item(f"{t}-flat", c, x + w / 2, oy + y + d / 2, B.CAS_FLOOR + k * 8)
                   for x, y, w, d in rep["wells"][1:] for k in range(B.STACK)]
-    shoot("04-in-the-trays", "Full sets in the player trays", "21 flats and 1 pawn each.", items, [-0.35, -0.9, 1.0], zoom=0.92)
+    shoot("04-in-the-trays", "Full sets in the player trays", "21 flats and 1 pawn each.", items, [-0.35, -0.9, 1.0], zoom=1.0)
     srv.shutdown()
     shutil.rmtree(root)
 
