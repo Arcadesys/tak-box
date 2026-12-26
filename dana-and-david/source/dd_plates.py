@@ -8,13 +8,13 @@ import json
 import dd_pieces as D
 import piece_plates as P
 
-COLOURS = {"pencil": "#1A1A1A", "wrench": "#8E44D6"}
+COLOURS = {"pencil": "#8E44D6", "wrench": "#1A1A1A"}
 
 
 def main():
     P.B.MODELS, P.B.PLATES = D.MODELS, D.PKG / "PRINT"
     P.B.PLATES.mkdir(exist_ok=True)
-    P.COLOURS = COLOURS
+    P.COLOURS = {"pencil": "#8E44D6", "wrench": "#1A1A1A"}
     P.OVERRIDES = {f"{t}-pawn": P.PAWN for t in D.TEAMS}
     info = [P.write("pencil", "01-pencil-pieces"), P.write("wrench", "02-wrench-pieces")]
     (D.REPORTS / "plates.json").write_text(json.dumps(info, indent=1))

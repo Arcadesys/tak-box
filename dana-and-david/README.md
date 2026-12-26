@@ -1,6 +1,6 @@
 # Tak pieces for Dana and David
 
-Two teams: a black **pencil** for Dana and a purple **wrench** for David.
+Two teams: a purple **pencil** for Dana and a black **wrench** for David.
 
 ![The two teams](previews/01-the-two-teams.png)
 
@@ -17,8 +17,8 @@ Imprints are recessed 0.6 mm on both faces. The knurl is cut into the sides, so 
 
 ## Print
 
-- `PRINT/01-pencil-pieces.3mf`: 21 flats and the pencil pawn, black PLA.
-- `PRINT/02-wrench-pieces.3mf`: 21 flats and the wrench pawn, purple PLA. A bright or light purple is easiest to tell from black.
+- `PRINT/01-pencil-pieces.3mf`: 21 flats and the pencil pawn, purple PLA. A bright or light purple is easiest to tell from black.
+- `PRINT/02-wrench-pieces.3mf`: 21 flats and the wrench pawn, black PLA.
 
 Both use the Centauri Carbon 2 settings from the Jeanie and Chris plates: 0.20 mm layers, and 0.10 mm layers with a brim on the pawns. No supports.
 

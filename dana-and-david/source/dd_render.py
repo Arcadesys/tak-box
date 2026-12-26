@@ -59,7 +59,7 @@ def main():
         d.text((50, 118), sub, font=ImageFont.truetype("DejaVuSans.ttf", 44), fill="black")
         img.save(out / f"{name}.png")
 
-    team = {"pencil": BLACK, "wrench": PURPLE}
+    team = {"pencil": PURPLE, "wrench": BLACK}
     shoot("01-the-two-teams", "Dana: pencil.  David: wrench.", "Dana's flats are smooth. David's have a knurled edge.",
           [item(f"{t}-{k}", c, x, y) for (t, c), x in zip(team.items(), (-13, 13)) for k, y in (("pawn", 0), ("flat", -26))],
           [0, -1, 0.75], zoom=0.72, h=1300)
@@ -67,7 +67,7 @@ def main():
           [item(f"{t}-pawn", c, x) for (t, c), x in zip(team.items(), (-10, 10))], [0, -1, 0.15], zoom=0.85)
     shoot("03-imprints", "The two imprints, from above", "Dark and white fill is for this picture only. Each prints in one color.",
           [item(f"{t}-flat", c, x) for (t, c), x in zip(team.items(), (-12, 12))]
-          + [item("pencil-ink", "#ffffff", -12, 0, 7.4), item("wrench-ink", "#000000", 12, 0, 7.4)], [0, -0.02, 1], zoom=0.68, h=1000)
+          + [item("pencil-ink", "#000000", -12, 0, 7.4), item("wrench-ink", "#ffffff", 12, 0, 7.4)], [0, -0.02, 1], zoom=0.68, h=1000)
     rep = json.loads((D.JC_SOURCE.parent / "reports" / "geometry.json").read_text())["cassette"]
     items = []
     for i, (t, c) in enumerate(team.items()):
