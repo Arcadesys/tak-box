@@ -1,0 +1,81 @@
+{
+ "parts": [
+  {
+   "name": "pencil-flat",
+   "watertight": true,
+   "solids": 1,
+   "volume_mm3": 3063.4,
+   "size_mm": [
+    20.0,
+    20.0,
+    8.0
+   ]
+  },
+  {
+   "name": "pencil-pawn",
+   "watertight": true,
+   "solids": 1,
+   "volume_mm3": 1368.1,
+   "size_mm": [
+    12.6,
+    12.6,
+    25.4
+   ],
+   "overhang_past_45deg_mm2": 0.0,
+   "smallest_cross_section_mm2": 4.07
+  },
+  {
+   "name": "wrench-flat",
+   "watertight": true,
+   "solids": 1,
+   "volume_mm3": 2946.5,
+   "size_mm": [
+    20.0,
+    20.0,
+    8.0
+   ]
+  },
+  {
+   "name": "wrench-pawn",
+   "watertight": true,
+   "solids": 1,
+   "volume_mm3": 1418.2,
+   "size_mm": [
+    14.8,
+    12.6,
+    25.24
+   ],
+   "overhang_past_45deg_mm2": 0.0,
+   "smallest_cross_section_mm2": 14.47
+  }
+ ],
+ "imprints": {
+  "pencil": {
+   "area_mm2": 68.3,
+   "rim_to_edge_mm": 1.14,
+   "groove_area_under_0_8mm": 1.09,
+   "raised_area_under_0_7mm": 0.31
+  },
+  "wrench": {
+   "area_mm2": 81.2,
+   "rim_to_edge_mm": 1.13,
+   "groove_area_under_0_8mm": 0.2,
+   "raised_area_under_0_7mm": 0.12
+  }
+ },
+ "knurled_team": "wrench",
+ "tray": {
+  "pencil": {
+   "flats": 21,
+   "flat_overlap_mm3": 0.0,
+   "pawn_overlap_any_turn_mm3": 0.0,
+   "pawn_headroom_mm": 0.6
+  },
+  "wrench": {
+   "flats": 21,
+   "flat_overlap_mm3": 0.0,
+   "pawn_overlap_any_turn_mm3": 0.0,
+   "pawn_headroom_mm": 0.6
+  }
+ }
+}

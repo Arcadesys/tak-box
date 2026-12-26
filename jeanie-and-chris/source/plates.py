@@ -112,7 +112,8 @@ def canvas_plate(name, groups):
             ET.SubElement(part, "metadata", key="extruder", value=str(SLOTS[role][0]))
         ET.SubElement(build, TAG + "item", objectid=str(gid))
     settings = json.loads(SETTINGS.read_text())
-    settings["filament_colour"][:2] = [SLOTS["body"][1], SLOTS["grid"][1]]
+    for slot, colour in SLOTS.values():
+        settings["filament_colour"][slot - 1] = colour
     path = P / f"{name}.3mf"
     with ZipFile(path, "w", ZIP_DEFLATED) as z:
         z.writestr("3D/3dmodel.model", ET.tostring(root, encoding="utf-8", xml_declaration=True))
@@ -138,13 +139,13 @@ def canvas_plate(name, groups):
                 prime_tower_xy_width=tower, parts=checks)
 
 
-def board_canvas():
+def board_canvas(name="01-board-quarters-x4-CANVAS"):
     q = load("board-quarter"); g = load("board-quarter-grid-inlay")
     qx, qy = q.extents[:2]
     gap = 4.0
     groups = [(f"quarter-{i+1}", {"body": q, "grid": g}, (2 + (i % 2) * (qx + gap), 2 + (i // 2) * (qy + gap)))
               for i in range(4)]
-    info = canvas_plate("01-board-quarters-x4-CANVAS", groups)
+    info = canvas_plate(name, groups)
     tx, ty, tw = info["prime_tower_xy_width"]
     top = 2 + 2 * qy + gap
     right = 2 + 2 * qx + gap
