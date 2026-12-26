@@ -48,8 +48,8 @@ def main():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-    def shoot(name, title, sub, items, , fov=20, zoom=0.8, w=1600, h=1100):
-        (root / "scene.json").write_text(json.dumps(dict(width=w, height=h, items=items, view, fov=fov, zoom=zoom)))
+    def shoot(name, title, sub, items, view, fov=20, zoom=0.8, w=1600, h=1100):
+        (root / "scene.json").write_text(json.dumps(dict(width=w, height=h, items=items, view=view, fov=fov, zoom=zoom)))
         raw = root / "raw.png"
         subprocess.run(["node", str(HERE / "shot.mjs"), str(srv.server_port), str(w), str(h), str(raw)], check=True)
         img = Image.new("RGB", (w, h + 190), "white")
