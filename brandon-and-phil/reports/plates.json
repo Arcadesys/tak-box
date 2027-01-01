@@ -20,6 +20,16 @@
   "mesh_readback": true
  },
  {
+  "file": "PRINT/00-sunflower-trial.3mf",
+  "objects": 2,
+  "footprint_mm": [
+   44.9,
+   20.0
+  ],
+  "min_gap_mm": 7.1,
+  "mesh_readback": true
+ },
+ {
   "file": "PRINT/03-black-board-x4-CANVAS.3mf",
   "copied_from": "jeanie-and-chris/PRINT/01-board-quarters-x4-CANVAS.3mf"
  }
