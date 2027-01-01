@@ -1,0 +1,26 @@
+[
+ {
+  "file": "PRINT/01-fish-pieces.3mf",
+  "objects": 22,
+  "footprint_mm": [
+   124.0,
+   124.0
+  ],
+  "min_gap_mm": 6.0,
+  "mesh_readback": true
+ },
+ {
+  "file": "PRINT/02-sunflower-pieces.3mf",
+  "objects": 22,
+  "footprint_mm": [
+   124.0,
+   124.0
+  ],
+  "min_gap_mm": 6.0,
+  "mesh_readback": true
+ },
+ {
+  "file": "PRINT/03-black-board-x4-CANVAS.3mf",
+  "copied_from": "jeanie-and-chris/PRINT/01-board-quarters-x4-CANVAS.3mf"
+ }
+]

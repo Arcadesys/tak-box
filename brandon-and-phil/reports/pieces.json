@@ -1,0 +1,87 @@
+{
+ "parts": [
+  {
+   "name": "fish-flat",
+   "watertight": true,
+   "solids": 1,
+   "volume_mm3": 3021.3,
+   "size_mm": [
+    20.0,
+    20.0,
+    8.0
+   ]
+  },
+  {
+   "name": "fish-pawn",
+   "watertight": true,
+   "solids": 1,
+   "volume_mm3": 1419.4,
+   "size_mm": [
+    16.51,
+    12.6,
+    25.4
+   ],
+   "overhang_past_45deg_mm2": 39.794,
+   "max_radius_mm": 9.56,
+   "smallest_cross_section_mm2": 13.3,
+   "at_height_mm": 24.25,
+   "tips_past_deg": 26.3
+  },
+  {
+   "name": "sunflower-flat",
+   "watertight": true,
+   "solids": 1,
+   "volume_mm3": 2918.0,
+   "size_mm": [
+    20.0,
+    20.0,
+    8.0
+   ]
+  },
+  {
+   "name": "sunflower-pawn",
+   "watertight": true,
+   "solids": 1,
+   "volume_mm3": 2056.9,
+   "size_mm": [
+    17.8,
+    18.69,
+    25.4
+   ],
+   "overhang_past_45deg_mm2": 10.808,
+   "max_radius_mm": 9.35,
+   "smallest_cross_section_mm2": 21.22,
+   "at_height_mm": 5.5,
+   "tips_past_deg": 22.3
+  }
+ ],
+ "imprints": {
+  "fish": {
+   "area_mm2": 103.4,
+   "rim_to_edge_mm": 0.69,
+   "groove_area_under_0_8mm": 2.56,
+   "raised_area_under_0_7mm": 0.12
+  },
+  "sunflower": {
+   "area_mm2": 105.0,
+   "rim_to_edge_mm": 0.79,
+   "groove_area_under_0_8mm": 0.37,
+   "raised_area_under_0_7mm": 0.09
+  }
+ },
+ "knurled_team": "sunflower",
+ "tray": {
+  "fish": {
+   "flats": 21,
+   "flat_overlap_mm3": 0.0,
+   "pawn_overlap_any_turn_mm3": 0.0,
+   "pawn_headroom_mm": 0.6
+  },
+  "sunflower": {
+   "flats": 21,
+   "flat_overlap_mm3": 0.0,
+   "pawn_overlap_any_turn_mm3": 0.0,
+   "pawn_headroom_mm": 0.6
+  }
+ }
+}
