@@ -23,9 +23,9 @@ Imprints are recessed 0.6 mm on both faces. The knurl is cut into the sides, so 
 
 The piece plates use the Centauri Carbon 2 settings from the Jeanie and Chris plates: 0.20 mm layers, and 0.10 mm layers with a brim on the pawns. No supports.
 
-**First trial:** `PRINT/00-sunflower-trial.3mf`, one sunflower flat and the pawn (about 33 min, 5 g).
+**First trial:** one flat and the pawn: `PRINT/00-fish-trial.3mf` (about 28 min, 4 g) or `PRINT/00-sunflower-trial.3mf` (about 33 min, 5 g).
 
-Sliced estimate for the full sunflower plate: 3 h 41 min, 51 g. The plates print from filament 1, so map filament 1 to the orange (or blue) CANVAS slot before sending.
+Sliced estimates for the full plates: fish 3 h 9 min, 49 g; sunflower 3 h 41 min, 51 g. The plates print from filament 1, so map filament 1 to the orange (or blue) CANVAS slot before sending.
 
 ![On the board](previews/05-on-the-board.png)
 
@@ -41,7 +41,7 @@ The pieces use the [Jeanie and Chris](../jeanie-and-chris/README.md) player tray
 - Sliced every 0.1 mm, neither pawn has a part that starts in mid-air. The sunflower has no layer step over 0.2 mm. The fish has small ones, at the roof of its mouth and the scale grooves.
 - 21 flats and a pawn of each team fit the tray on main with no overlap, with the pawn turned to 24 angles. They also fit the deeper tray in PR 47.
 - Both piece plates read back with all 22 objects.
-- Each part slices in PrusaSlicer with generic PLA settings and no supports, about 43 to 45 g per team. It suggests a brim for bed grip on both pawns (the plates have one) and on the fish flat (the plate has none), and notes bridging over the sunflower flat's lower imprint. The sunflower plate and trial also slice in OrcaSlicer 2.5.5 (ElegooSlicer is based on it) with the plate's own Centauri Carbon 2 settings: no warnings, one filament, brim on the pawn only. Not opened in ElegooSlicer itself.
+- Each part slices in PrusaSlicer with generic PLA settings and no supports, about 43 to 45 g per team. It suggests a brim for bed grip on both pawns (the plates have one) and on the fish flat (the plate has none), and notes bridging over the sunflower flat's lower imprint. All four piece plates also slice in OrcaSlicer 2.5.5 (ElegooSlicer is based on it) with the plates' own Centauri Carbon 2 settings: no warnings, one filament, brim on the pawn only. Not opened in ElegooSlicer itself.
 
 ## Rebuild
 

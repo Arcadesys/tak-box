@@ -20,6 +20,16 @@
   "mesh_readback": true
  },
  {
+  "file": "PRINT/00-fish-trial.3mf",
+  "objects": 2,
+  "footprint_mm": [
+   44.3,
+   20.0
+  ],
+  "min_gap_mm": 7.75,
+  "mesh_readback": true
+ },
+ {
   "file": "PRINT/00-sunflower-trial.3mf",
   "objects": 2,
   "footprint_mm": [
